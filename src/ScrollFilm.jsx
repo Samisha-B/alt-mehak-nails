@@ -5,6 +5,7 @@ export default function ScrollFilm() {
   const wrap = useRef(null);
   const stick = useRef(null);
   const vid = useRef(null);
+  const count = useRef(null);
   const [failed, setFailed] = useState(false);
   const [reduce] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const hasVideo = Boolean(CAMPAIGN.src) && !failed;
@@ -20,10 +21,11 @@ export default function ScrollFilm() {
         const t = cur * v.duration;
         if (Math.abs(v.currentTime - t) > 0.03) v.currentTime = t;
       }
+      if (count.current) count.current.textContent = `FRAME ${String(Math.round(cur * 240)).padStart(4, '0')} / 0240`;
       if (stick.current) stick.current.style.setProperty('--p', cur.toFixed(4));
     };
     const tick = () => {
-      cur += (target - cur) * 0.14;
+      cur += (target - cur) * 0.1;
       if (Math.abs(target - cur) < 0.0004) {
         cur = target;
         run = false;
@@ -70,6 +72,10 @@ export default function ScrollFilm() {
           </div>
         )}
         <div className="film-ui">
+          <div className="film-top">
+            <span className="chip dark">● REC</span>
+            <span className="chip dark" ref={count}>FRAME 0000 / 0240</span>
+          </div>
           <p className="chip dark film-say">scroll to move through her world ↓</p>
         </div>
       </div>

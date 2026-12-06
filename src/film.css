@@ -1,2 +1,6 @@
-.film-ui { justify-content: flex-end; align-items: center; padding-block: 0 1.1rem; background: linear-gradient(180deg, transparent 70%, rgba(17,17,17,.35)); }
+.film { height: 600vh; }
+@media (max-width: 700px) { .film { height: 420vh; } }
+.film.static { height: auto; }
+.film-ui { justify-content: space-between; align-items: center; padding-block: clamp(1rem, 3vw, 1.5rem) 1.1rem; background: linear-gradient(180deg, rgba(17,17,17,.3), transparent 25%, transparent 70%, rgba(17,17,17,.35)); }
+.film-top { width: 100%; display: flex; justify-content: space-between; }
 .film-say { font-family: var(--serif); font-size: clamp(.95rem, 2vw, 1.25rem); line-height: 1.2; padding: .55rem 1.1rem; text-align: center; }
