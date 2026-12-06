@@ -27,46 +27,62 @@ export default function SizeFinder() {
 
   return (
     <section id="size" className="section">
-      <h2 className="h2">FIND YOUR SIZE</h2>
+      <p className="eyebrow reveal">/ find your size</p>
+      <h2 className="h2 reveal">find your size</h2>
       <p className="lead">Enter your measurements in <b>millimetres (mm)</b>.</p>
-      <form onSubmit={submit} className="window" noValidate>
-        <div className="titlebar">size_finder.exe</div>
-        <div className="size-grid">
-          <span />
-          <strong>LEFT HAND</strong>
-          <strong>RIGHT HAND</strong>
-          {FINGERS.map((f) => (
-            <FingerRow key={f} f={f} vals={vals} errors={errors} set={set} />
-          ))}
+      <div className="size-layout">
+        <div className="size-main">
+          <form onSubmit={submit} className="window" noValidate>
+            <div className="titlebar">size_finder.exe</div>
+            <div className="size-grid">
+              <span />
+              <strong>LEFT HAND</strong>
+              <strong>RIGHT HAND</strong>
+              {FINGERS.map((f) => (
+                <FingerRow key={f} f={f} vals={vals} errors={errors} set={set} />
+              ))}
+            </div>
+            <button className="btn" type="submit">FIND MY SIZE</button>
+          </form>
+          {result && (
+            <div className="window result" role="status">
+              <div className="titlebar">result.txt</div>
+              <p className="big">Your size: {result.size}</p>
+              <p>
+                Left: {result.perHand.left.join(' · ')}<br />
+                Right: {result.perHand.right.join(' · ')}
+              </p>
+              <p>
+                This is the size that fits most of your nails. If you are in-between sizes or have flatter nail beds, consider sizing up.
+                {result.spread > 1 && ' Your nails span more than one size, so check the chart.'}
+              </p>
+              {result.custom && <p><b>Your nails span a wide range.</b> Custom sizing is available for an additional fee, so contact us for help.</p>}
+            </div>
+          )}
         </div>
-        <button className="btn" type="submit">FIND MY SIZE</button>
-      </form>
-      {result && (
-        <div className="window result" role="status">
-          <div className="titlebar">result.txt</div>
-          <p className="big">Your size: {result.size}</p>
-          <p>
-            Left: {result.perHand.left.join(' · ')}<br />
-            Right: {result.perHand.right.join(' · ')}
-          </p>
-          <p>
-            This is the size that fits most of your nails. If you are in-between sizes or have flatter nail beds, consider sizing up.
-            {result.spread > 1 && ' Your nails span more than one size, so check the chart below.'}
-          </p>
-          {result.custom && <p><b>Your nails span a wide range.</b> Custom sizing is available for an additional fee, so contact us for help.</p>}
+        <div className="size-side">
+          <aside className="glass assist">
+            <p className="micro">sizing assist</p>
+            <ul>
+              <li>Pick the size that fits most of your nails.</li>
+              <li>Between two sizes, or flatter nail beds? Size up.</li>
+              <li>Do not measure over acrylic or gel nails.</li>
+              <li>Custom sizing is available for an additional fee.</li>
+            </ul>
+          </aside>
+          <table className="chart">
+            <thead>
+              <tr><th>Size</th>{FINGERS.map((f) => <th key={f}>{f}</th>)}</tr>
+            </thead>
+            <tbody>
+              {Object.entries(SIZE_CHART).map(([s, row]) => (
+                <tr key={s}><td>{s}</td>{FINGERS.map((f) => <td key={f}>{row[f]}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="note">Measurements in mm. XXS and XL are available for selected styles only.</p>
         </div>
-      )}
-      <table className="chart">
-        <thead>
-          <tr><th>Size</th>{FINGERS.map((f) => <th key={f}>{f}</th>)}</tr>
-        </thead>
-        <tbody>
-          {Object.entries(SIZE_CHART).map(([s, row]) => (
-            <tr key={s}><td>{s}</td>{FINGERS.map((f) => <td key={f}>{row[f]}</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="note">XXS and XL are available for selected styles only. Avoid measuring over acrylic or gel nails.</p>
+      </div>
     </section>
   );
 }

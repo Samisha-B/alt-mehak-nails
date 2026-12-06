@@ -4,6 +4,7 @@ import App from './App.jsx';
 import Loader from './Loader.jsx';
 import './styles.css';
 import './extra.css';
+import './glass.css';
 
 createRoot(document.getElementById('root')).render(
   <>
