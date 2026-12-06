@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PRODUCTS, TUTORIALS } from './data.js';
 import SizeFinder from './SizeFinder.jsx';
+import HowToMeasure from './HowToMeasure.jsx';
 
 export default function App() {
   const [cart, setCart] = useState([]);
@@ -14,6 +15,7 @@ export default function App() {
         <nav>
           <a href="#shop">Shop</a>
           <a href="#lockin">Lock-in girl</a>
+          <a href="#measure">Measure</a>
           <a href="#size">Find your size</a>
           <a href="#universe">Universe</a>
         </nav>
@@ -65,6 +67,8 @@ export default function App() {
             ))}
           </div>
         </section>
+
+        <HowToMeasure />
 
         <SizeFinder />
 

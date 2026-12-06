@@ -1,0 +1,12 @@
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--aqua); animation: fadeout .4s 1.4s forwards; }
+.loader .window { width: min(90vw, 26rem); text-align: center; padding-bottom: 1rem; }
+.loader .big { margin: 1.5rem 0 1rem; }
+.bar { margin: 0 1.5rem 1rem; height: 18px; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; background: #fff; }
+.bar span { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--ocean) 0 12px, var(--aqua) 12px 16px); animation: fill 1.4s steps(14) forwards; }
+@keyframes fill { to { width: 100%; } }
+@keyframes fadeout { to { opacity: 0; visibility: hidden; } }
+.methods { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 1.5rem; }
+.illus { height: 180px; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #fff, #fff 10px, var(--ice) 10px, var(--ice) 20px); font-family: 'VT323', monospace; font-size: 1.2rem; border-bottom: 2px solid var(--navy); }
+.mlist { list-style: none; margin: 0; padding: 1rem; }
+.mlist li { display: flex; gap: .75rem; margin-bottom: .75rem; }
+.num { flex: none; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; background: var(--aqua); border: 2px solid var(--navy); font-weight: 700; font-size: .85rem; }
