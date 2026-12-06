@@ -1,0 +1,2 @@
+.film-ui { justify-content: flex-end; align-items: center; padding-block: 0 1.1rem; background: linear-gradient(180deg, transparent 70%, rgba(17,17,17,.35)); }
+.film-say { font-family: var(--serif); font-size: clamp(.95rem, 2vw, 1.25rem); line-height: 1.2; padding: .55rem 1.1rem; text-align: center; }

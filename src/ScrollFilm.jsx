@@ -5,9 +5,9 @@ export default function ScrollFilm() {
   const wrap = useRef(null);
   const stick = useRef(null);
   const vid = useRef(null);
-  const bar = useRef(null);
-  const count = useRef(null);
+  const [failed, setFailed] = useState(false);
   const [reduce] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const hasVideo = Boolean(CAMPAIGN.src) && !failed;
 
   useEffect(() => {
     if (reduce) return;
@@ -20,8 +20,6 @@ export default function ScrollFilm() {
         const t = cur * v.duration;
         if (Math.abs(v.currentTime - t) > 0.03) v.currentTime = t;
       }
-      if (bar.current) bar.current.style.transform = `scaleX(${cur})`;
-      if (count.current) count.current.textContent = `FRAME ${String(Math.round(cur * 240)).padStart(4, '0')} / 0240`;
       if (stick.current) stick.current.style.setProperty('--p', cur.toFixed(4));
     };
     const tick = () => {
@@ -50,12 +48,12 @@ export default function ScrollFilm() {
       window.removeEventListener('resize', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [reduce]);
+  }, [reduce, hasVideo]);
 
   return (
     <section id="film" className={`film ${reduce ? 'static' : ''}`} ref={wrap} aria-label="Campaign film">
       <div className="film-stick" ref={stick}>
-        {CAMPAIGN.src ? (
+        {hasVideo ? (
           <video
             ref={vid}
             src={CAMPAIGN.src}
@@ -64,6 +62,7 @@ export default function ScrollFilm() {
             playsInline
             preload="auto"
             controls={reduce}
+            onError={() => setFailed(true)}
           />
         ) : (
           <div className="film-fallback" aria-hidden="true">
@@ -71,17 +70,7 @@ export default function ScrollFilm() {
           </div>
         )}
         <div className="film-ui">
-          <div className="film-top">
-            <span className="chip dark">● REC</span>
-            <span className="chip dark" ref={count}>FRAME 0000 / 0240</span>
-          </div>
-          <div className="film-bottom">
-            <p className="micro">/ campaign film 01</p>
-            <h2 className="h2">NAILS IN MOTION</h2>
-            <p className="serif pull">scroll to move through her world.</p>
-            <div className="film-bar"><i ref={bar} /></div>
-            {!CAMPAIGN.src && <span className="chip dark">campaign film drops soon</span>}
-          </div>
+          <p className="chip dark film-say">scroll to move through her world ↓</p>
         </div>
       </div>
     </section>

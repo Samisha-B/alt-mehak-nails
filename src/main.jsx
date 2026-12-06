@@ -5,6 +5,7 @@ import Loader from './Loader.jsx';
 import './styles.css';
 import './extra.css';
 import './glass.css';
+import './film.css';
 
 createRoot(document.getElementById('root')).render(
   <>
