@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { REELS } from './media.js';
 import { Deco } from './Y2K.jsx';
 import Clip from './Clip.jsx';
@@ -11,20 +11,19 @@ const FALLBACK = [
   { id: 'f5', title: 'behind the scenes', tone: 'e' },
 ];
 
-function ReelCard({ reel, d, onPick }) {
+function ReelCard({ reel, d, ad, onPick, moved }) {
   const front = d === 0;
-  const ad = Math.abs(d);
   let Tag = 'div';
   let props = {};
   if (front && reel.href) {
     Tag = 'a';
-    props = { href: reel.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open reel: ${reel.title}` };
+    props = { href: reel.href, target: '_blank', rel: 'noopener noreferrer', draggable: false, 'aria-label': `Open reel: ${reel.title}` };
   } else if (!front) {
     props = {
       role: 'button',
       tabIndex: ad > 2 ? -1 : 0,
       'aria-label': `Bring forward: ${reel.title}`,
-      onClick: onPick,
+      onClick: () => { if (!moved.current) onPick(); },
       onKeyDown: (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -36,14 +35,16 @@ function ReelCard({ reel, d, onPick }) {
   return (
     <Tag
       className={`reel ${front ? 'front' : ''}`}
-      style={{ '--d': d, '--ad': ad, zIndex: 10 - ad * 3, opacity: ad > 2 ? 0 : 1, visibility: ad > 2 ? 'hidden' : 'visible' }}
+      data-ad={ad}
+      style={{ '--s': Math.sign(d), zIndex: 10 - ad * 3 }}
+      aria-hidden={ad > 2 ? true : undefined}
       {...props}
     >
       <div className={`swap rt-${reel.tone || 'a'}`}>
         {reel.video ? (
           <Clip src={reel.video} poster={reel.thumb} />
         ) : (
-          reel.thumb && <img src={reel.thumb} alt="" loading="lazy" />
+          reel.thumb && <img src={reel.thumb} alt="" loading="lazy" draggable="false" />
         )}
         <span className="play" aria-hidden="true">▶</span>
         <span className="cap"><i>REEL</i>{reel.title}</span>
@@ -57,18 +58,41 @@ export default function Hero() {
   const n = list.length;
   const [active, setActive] = useState(0);
   const [hold, setHold] = useState(false);
+  const startX = useRef(null);
+  const moved = useRef(false);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (n < 2 || hold || reduce) return;
-    const t = setInterval(() => setActive((a) => (a + 1) % n), 4500);
+    const t = setInterval(() => setActive((a) => (a + 1) % n), 5000);
     return () => clearInterval(t);
   }, [n, hold]);
 
-  const dist = (i) => {
+  const step = (k) => setActive((a) => (a + k + n) % n);
+
+  // Signed distance from the active card; hide the exact opposite card on even counts so the stack stays symmetrical.
+  const place = (i) => {
     let d = (((i - active) % n) + n) % n;
     if (d > n / 2) d -= n;
-    return d;
+    let ad = Math.abs(d);
+    if (n > 2 && n % 2 === 0 && ad === n / 2) ad = 3;
+    if (ad > 2) ad = 3;
+    return { d, ad };
+  };
+
+  const down = (e) => {
+    startX.current = e.clientX;
+    moved.current = false;
+  };
+  const up = (e) => {
+    if (startX.current === null) return;
+    const dx = e.clientX - startX.current;
+    startX.current = null;
+    if (Math.abs(dx) > 40) {
+      moved.current = true;
+      step(dx < 0 ? 1 : -1);
+      setTimeout(() => { moved.current = false; }, 50);
+    }
   };
 
   return (
@@ -96,13 +120,24 @@ export default function Hero() {
       <div className="hero-art">
         <div
           className="reels"
+          role="group"
+          aria-roledescription="carousel"
           aria-label="Alt Mehak reels"
+          tabIndex={0}
           onMouseEnter={() => setHold(true)}
           onMouseLeave={() => setHold(false)}
+          onPointerDown={down}
+          onPointerUp={up}
+          onPointerCancel={() => { startX.current = null; }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') step(1);
+            if (e.key === 'ArrowLeft') step(-1);
+          }}
         >
-          {list.map((reel, i) => (
-            <ReelCard key={reel.id} reel={reel} d={dist(i)} onPick={() => setActive(i)} />
-          ))}
+          {list.map((reel, i) => {
+            const { d, ad } = place(i);
+            return <ReelCard key={reel.id} reel={reel} d={d} ad={ad} moved={moved} onPick={() => setActive(i)} />;
+          })}
         </div>
         {n > 1 && (
           <div className="reel-dots">
