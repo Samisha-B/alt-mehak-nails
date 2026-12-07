@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { REELS } from './media.js';
+import { Deco } from './Y2K.jsx';
 
 const FALLBACK = [
   { id: 'f1', title: 'GRWM', tone: 'a' },
@@ -74,6 +75,9 @@ export default function Hero() {
             <ReelCard key={i} reel={list[(off + i) % list.length]} slot={slot} i={i} />
           ))}
         </div>
+        <Deco kind="digicam" className="h-cam" r="-10deg" depth={18} />
+        <Deco kind="sparkle" className="h-sp" r="8deg" depth={22} />
+        <Deco kind="heart" className="h-ht" r="-8deg" depth={14} />
       </div>
     </section>
   );

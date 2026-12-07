@@ -8,6 +8,7 @@ import './glass.css';
 import './film.css';
 import './loader.css';
 import './shop.css';
+import './y2k.css';
 
 createRoot(document.getElementById('root')).render(
   <>

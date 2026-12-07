@@ -1,6 +1,16 @@
 import { UNIVERSE_ITEMS } from './media.js';
+import { Deco } from './Y2K.jsx';
+
+// Index of the tile -> small Y2K object overlapping its edge.
+const TILE_DECO = {
+  0: { kind: 'cursor', cls: 'br w-s', r: '-6deg' },
+  2: { kind: 'digicam', cls: 'bl w-m', r: '8deg' },
+  4: { kind: 'heart', cls: 'bl w-s', r: '-8deg' },
+  5: { kind: 'star', cls: 'tl w-s', r: '10deg' },
+};
 
 function Tile({ t, i }) {
+  const d = TILE_DECO[i];
   const inner = (
     <>
       {t.src ? (
@@ -19,6 +29,7 @@ function Tile({ t, i }) {
       {t.href ? <a className="tile-link" href={t.href} target="_blank" rel="noopener noreferrer" aria-label={`Open: ${t.caption}`}>{inner}</a> : inner}
       {t.sticker && <span className="sticker">{t.sticker}</span>}
       <figcaption>{t.caption}</figcaption>
+      {d && <Deco kind={d.kind} className={d.cls} r={d.r} depth={12} />}
     </figure>
   );
 }
@@ -27,7 +38,7 @@ export default function Universe() {
   return (
     <section id="universe" className="section dark">
       <p className="eyebrow reveal">/ the alt mehak universe</p>
-      <h2 className="h2 reveal">her little corner of the internet</h2>
+      <h2 className="h2 reveal">her little <span className="hl">corner</span> of the internet</h2>
       <p className="lead serif reveal">
         GRWMs, outfit checks, flash-lit portraits and nail moments. A photo dump from a modern Y2K girlie with a digital camera and a lot of opinions.
       </p>

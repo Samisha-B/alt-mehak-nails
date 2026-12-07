@@ -4,6 +4,7 @@ import CollectionPage from './CollectionPage.jsx';
 import ShopAll from './ShopAll.jsx';
 import QuickView from './QuickView.jsx';
 import Cursor from './Cursor.jsx';
+import { Deco } from './Y2K.jsx';
 import { useFx } from './fx.js';
 import { useHash, parseRoute } from './route.js';
 import { SOCIALS, CONTACT_EMAIL, POLICIES } from './site.js';
@@ -58,7 +59,7 @@ export default function App() {
         </nav>
         <div className="nav-right">
           <button className="cart-btn" onClick={() => setCartOpen(!cartOpen)} aria-expanded={cartOpen}>
-            cart <b>{cart.length}</b>
+            cart <b key={cart.length} className="pop">{cart.length}</b>
           </button>
           <button className="burger" onClick={() => setMenu(!menu)} aria-label="Toggle menu" aria-expanded={menu}>
             <span /><span /><span />
@@ -68,7 +69,7 @@ export default function App() {
           <div className="cart-panel" role="dialog" aria-label="Cart">
             <p className="micro">your cart</p>
             {cart.length === 0 ? (
-              <p>Nothing here yet, excuze moi.</p>
+              <p className="cart-empty">Nothing here yet, excuze moi.</p>
             ) : (
               <ul>
                 {cart.map((it, i) => (
@@ -99,7 +100,12 @@ export default function App() {
       {quick && <QuickView p={quick} onClose={closeQuick} onAdd={add} />}
 
       <footer className="footer">
-        <h2 className="foot-h">EXCUZE MOI.<br />YOU'RE STILL HERE?</h2>
+        <Deco kind="digicam" className="f1 w-l" r="8deg" depth={18} />
+        <Deco kind="cd" className="f2 w-m" r="-12deg" depth={12} />
+        <Deco kind="heart" className="f3 w-s" r="-8deg" depth={10} />
+        <Deco kind="cursor" className="f4 w-s" r="-6deg" depth={16} />
+        <p className="micro">/ you've reached the bottom of the internet</p>
+        <h2 className="foot-h">EXCUZE MOI.<br /><span className="pinkline">YOU'RE STILL HERE?</span></h2>
         <div className="foot-grid">
           <form onSubmit={(e) => { e.preventDefault(); setSubbed(true); }} className="news">
             <label htmlFor="nl" className="micro">join the newsletter</label>

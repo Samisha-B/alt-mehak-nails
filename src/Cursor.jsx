@@ -11,6 +11,9 @@ export default function Cursor() {
     el.style.display = 'block';
     let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     const move = (e) => { x = e.clientX; y = e.clientY; };
+    const over = (e) => {
+      el.classList.toggle('hot', Boolean(e.target.closest && e.target.closest('a, button, input, select, [role="button"]')));
+    };
     const loop = () => {
       cx += (x - cx) * 0.2;
       cy += (y - cy) * 0.2;
@@ -18,9 +21,11 @@ export default function Cursor() {
       raf = requestAnimationFrame(loop);
     };
     window.addEventListener('mousemove', move);
+    window.addEventListener('mouseover', over);
     loop();
     return () => {
       window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseover', over);
       cancelAnimationFrame(raf);
     };
   }, []);

@@ -6,6 +6,7 @@ import Collections from './Collections.jsx';
 import Universe from './Universe.jsx';
 import HowToMeasure from './HowToMeasure.jsx';
 import SizeFinder from './SizeFinder.jsx';
+import { Deco, Notif, Tape } from './Y2K.jsx';
 
 const MARQUEE = 'wassup wassup wassup ✦ excuze moi ✦ lock-in girl ✦ heLLooOOOoooooo ✦ ';
 const ICONS = ['✎', '✦', '▣', '✂', '⌖', '♡'];
@@ -23,14 +24,17 @@ export default function Home() {
       </div>
       <ScrollFilm />
       <Collections />
+      <Tape>pick your mood ✦ chrome baby ✦ aqua dreams ✦ doll theory</Tape>
       <Universe />
+      <Tape tone="pink" flip>excuze moi ✦ lock-in girl ✦ press, hold, repeat</Tape>
 
       <section id="lockin" className="section ice">
         <div className="split">
           <div className="split-intro">
             <p className="eyebrow reveal">/ tutorials</p>
-            <h2 className="h2 reveal">lock-in girl</h2>
+            <h2 className="h2 reveal">lock-in <span className="hl">girl</span></h2>
             <p className="lead reveal">Here you can find our instructions on how to apply, care and remove our ALT NAILS press-on nails.</p>
+            <Notif className="lk-n">new tutorial unlocked</Notif>
           </div>
           <div className="desk reveal">
             <div className="titlebar"><span>lock-in_girl.exe</span></div>
@@ -59,10 +63,13 @@ export default function Home() {
               ))}
             </ul>
           </div>
+          <Deco kind="landline" className="lk-ph w-l" r="6deg" depth={14} />
+          <Deco kind="star" className="lk-st w-s" r="-8deg" depth={10} />
         </div>
       </section>
 
       <HowToMeasure />
+      <Tape flip>measure → record → repeat ✦ mm only, girl</Tape>
       <SizeFinder />
     </>
   );
