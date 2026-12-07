@@ -7,6 +7,7 @@ import './extra.css';
 import './glass.css';
 import './film.css';
 import './loader.css';
+import './shop.css';
 
 createRoot(document.getElementById('root')).render(
   <>

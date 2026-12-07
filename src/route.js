@@ -12,5 +12,7 @@ export function useHash() {
 
 export function parseRoute(hash) {
   const m = hash.match(/^#\/c\/([\w-]+)/);
-  return m ? { page: 'collection', slug: m[1] } : { page: 'home', slug: '' };
+  if (m) return { page: 'collection', slug: m[1] };
+  if (hash === '#/shop') return { page: 'shop', slug: '' };
+  return { page: 'home', slug: '' };
 }

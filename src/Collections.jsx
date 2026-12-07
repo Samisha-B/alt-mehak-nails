@@ -26,6 +26,7 @@ export default function Collections() {
           );
         })}
       </div>
+      <a className="btn shop-cta" href="#/shop">Shop all sets</a>
     </section>
   );
 }

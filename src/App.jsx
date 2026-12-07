@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Home from './Home.jsx';
 import CollectionPage from './CollectionPage.jsx';
+import ShopAll from './ShopAll.jsx';
 import QuickView from './QuickView.jsx';
 import Cursor from './Cursor.jsx';
 import { useFx } from './fx.js';
@@ -27,7 +28,7 @@ export default function App() {
   useFx(route.page + route.slug);
 
   useEffect(() => {
-    if (route.page === 'collection' || hash === '#/' || hash === '') {
+    if (route.page !== 'home' || hash === '#/' || hash === '') {
       window.scrollTo(0, 0);
     } else if (!hash.startsWith('#/')) {
       const el = document.getElementById(hash.slice(1));
@@ -88,6 +89,8 @@ export default function App() {
       <main id="top">
         {route.page === 'collection' ? (
           <CollectionPage slug={route.slug} onQuick={setQuick} />
+        ) : route.page === 'shop' ? (
+          <ShopAll onQuick={setQuick} />
         ) : (
           <Home />
         )}
@@ -111,7 +114,10 @@ export default function App() {
           </form>
           <div>
             <p className="micro">explore</p>
-            <ul>{LINKS.map(([l, h]) => <li key={h}><a href={h}>{l}</a></li>)}</ul>
+            <ul>
+              <li><a href="#/shop">All sets</a></li>
+              {LINKS.map(([l, h]) => <li key={h}><a href={h}>{l}</a></li>)}
+            </ul>
           </div>
           {SOCIALS.length > 0 && (
             <div>
