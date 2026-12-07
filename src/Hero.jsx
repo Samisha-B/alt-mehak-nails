@@ -21,7 +21,7 @@ function ReelCard({ reel, d, ad, onPick, moved }) {
   } else if (!front) {
     props = {
       role: 'button',
-      tabIndex: ad > 2 ? -1 : 0,
+      tabIndex: ad > 1 ? -1 : 0,
       'aria-label': `Bring forward: ${reel.title}`,
       onClick: () => { if (!moved.current) onPick(); },
       onKeyDown: (e) => {
@@ -36,8 +36,8 @@ function ReelCard({ reel, d, ad, onPick, moved }) {
     <Tag
       className={`reel ${front ? 'front' : ''}`}
       data-ad={ad}
-      style={{ '--s': Math.sign(d), zIndex: 10 - ad * 3 }}
-      aria-hidden={ad > 2 ? true : undefined}
+      style={{ '--s': Math.sign(d), zIndex: ad === 0 ? 3 : ad === 1 ? 2 : 1 }}
+      aria-hidden={ad > 1 ? true : undefined}
       {...props}
     >
       <div className={`swap rt-${reel.tone || 'a'}`}>
@@ -70,13 +70,11 @@ export default function Hero() {
 
   const step = (k) => setActive((a) => (a + k + n) % n);
 
-  // Signed distance from the active card; hide the exact opposite card on even counts so the stack stays symmetrical.
+  // Exactly three visible: the active card and one neighbour each side. Everything else is hidden behind them.
   const place = (i) => {
     let d = (((i - active) % n) + n) % n;
     if (d > n / 2) d -= n;
-    let ad = Math.abs(d);
-    if (n > 2 && n % 2 === 0 && ad === n / 2) ad = 3;
-    if (ad > 2) ad = 3;
+    const ad = Math.abs(d) <= 1 ? Math.abs(d) : 3;
     return { d, ad };
   };
 
@@ -97,9 +95,6 @@ export default function Hero() {
 
   return (
     <section className="hero" id="hero">
-      <div className="bubbles" aria-hidden="true">
-        <span className="bubble b1" /><span className="bubble b2" /><span className="bubble b3" />
-      </div>
       <div className="hero-copy">
         <p className="micro">heLLooOOOoooooo</p>
         <h1>
@@ -146,9 +141,7 @@ export default function Hero() {
             ))}
           </div>
         )}
-        <Deco kind="digicam" className="h-cam" r="-10deg" depth={18} />
-        <Deco kind="sparkle" className="h-sp" r="8deg" depth={22} />
-        <Deco kind="heart" className="h-ht" r="-8deg" depth={14} />
+        <Deco kind="digicam" className="h-cam" r="-8deg" depth={14} />
       </div>
     </section>
   );

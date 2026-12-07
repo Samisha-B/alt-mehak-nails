@@ -3,49 +3,111 @@
 .logo img { height: 38px; width: auto; display: block; }
 @media (max-width: 560px) { .logo img { height: 30px; } }
 
-/* ---------- Hero reels: symmetrical 9:16 carousel ---------- */
+/* ---------- Hero: one tight composition ---------- */
+.hero {
+  --card-w: clamp(150px, 19vw, 240px);
+  --card-h: calc(var(--card-w) * 1.683);
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: clamp(1.5rem, 3.5vw, 3rem);
+}
+.hero .micro { margin-bottom: .6rem; }
+.hero h1 { font-size: clamp(3rem, 7.2vw, 7.4rem); }
+.hero .tag { margin: 1.1rem 0 1.5rem; }
+.hero-labels { margin-top: 1.25rem; }
+.bubbles { display: none; }
+.hero-art { display: flex; flex-direction: column; align-items: center; gap: .9rem; min-height: 0; position: relative; }
+.h-cam { left: auto; right: -.5rem; bottom: -1.2rem; --w: 78px; }
+
+/* ---------- Reels: exactly three cards, grid-stacked ---------- */
 .hero-art .reels {
-  --w: 38%; --g1: 31; --g2: 47; --sc1: .86; --sc2: .72; --rot1: 4deg; --rot2: 7deg;
-  display: block; position: relative; overflow: visible; width: min(100%, 520px); aspect-ratio: 1 / .8; margin-inline: auto;
-  padding: 0; transform: none; scroll-snap-type: none; touch-action: pan-y; outline-offset: 8px; user-select: none; -webkit-user-select: none;
+  display: grid; place-items: center; position: relative; overflow: visible;
+  width: calc(var(--card-w) * 2.78); height: var(--card-h); aspect-ratio: auto; margin: 0; padding: 0; gap: 0;
+  transform: none; scroll-snap-type: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-offset: 8px;
 }
 .hero-art .reels .reel {
-  --gap: 0; --sc: 1; --rot: 0deg; --op: 1;
-  position: absolute; flex: none; left: calc(50% + var(--s, 0) * var(--gap) * 1%); top: 50%; width: var(--w); aspect-ratio: 9 / 16;
-  border-radius: 22px; border: 1.5px solid rgba(255, 255, 255, .85); overflow: hidden; animation: none; scroll-snap-align: none; cursor: pointer;
-  transform: translate(-50%, -50%) scale(var(--sc)) rotate(calc(var(--s, 0) * var(--rot)));
-  opacity: var(--op); filter: none;
-  box-shadow: 0 12px 26px rgba(22, 110, 130, .22);
-  transition: left .8s cubic-bezier(.22, .8, .2, 1), transform .8s cubic-bezier(.22, .8, .2, 1), opacity .6s ease, box-shadow .6s ease, visibility .8s;
+  --sc: 1; --rot: 0deg; --op: 1;
+  grid-area: 1 / 1; position: relative; left: auto; top: auto; flex: none; width: var(--card-w); height: var(--card-h); aspect-ratio: auto;
+  border-radius: 22px; border: 1.5px solid rgba(255, 255, 255, .85); overflow: hidden; animation: none; scroll-snap-align: none; cursor: pointer; filter: none;
+  transform: translateX(calc(var(--s, 0) * var(--card-w) * .96)) scale(var(--sc)) rotate(calc(var(--s, 0) * var(--rot)));
+  opacity: var(--op); box-shadow: 0 12px 26px rgba(22, 110, 130, .22);
+  transition: transform .8s cubic-bezier(.22, .8, .2, 1), opacity .6s ease, box-shadow .6s ease, visibility .8s;
 }
 .hero-art .reels .reel[data-ad="0"] { box-shadow: 0 26px 50px rgba(22, 110, 130, .38); cursor: default; }
 .hero-art .reels a.reel[data-ad="0"] { cursor: pointer; }
-.hero-art .reels .reel[data-ad="1"] { --gap: var(--g1); --sc: var(--sc1); --rot: var(--rot1); --op: .94; }
-.hero-art .reels .reel[data-ad="2"] { --gap: var(--g2); --sc: var(--sc2); --rot: var(--rot2); --op: .6; box-shadow: 0 8px 18px rgba(22, 110, 130, .16); }
-.hero-art .reels .reel[data-ad="3"] { --gap: 60; --sc: .6; --op: 0; visibility: hidden; pointer-events: none; }
+.hero-art .reels .reel[data-ad="1"] { --sc: .86; --rot: 3deg; --op: .94; }
+.hero-art .reels .reel[data-ad="3"] { --sc: .86; --op: 0; visibility: hidden; pointer-events: none; }
 
-/* calm card details: gradient + small caption, minimal play icon */
 .hero-art .reel .swap::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 36%; background: linear-gradient(to top, rgba(17, 17, 17, .5), rgba(17, 17, 17, 0)); pointer-events: none; }
 .hero-art .reel .cap { z-index: 1; left: 14px; right: 14px; bottom: 12px; padding: 0; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: .78rem; line-height: 1.2; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); transition: opacity .5s ease; }
 .hero-art .reel .cap i { font-size: .62rem; letter-spacing: .08em; }
 .hero-art .reel:not([data-ad="0"]) .cap { opacity: 0; }
 .hero-art .reel .play { z-index: 1; top: 12px; right: 12px; width: 26px; height: 26px; font-size: .55rem; color: #fff; background: rgba(17, 17, 17, .4); -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; }
 
-/* pagination */
-.reel-dots { display: flex; justify-content: center; gap: .5rem; margin-top: .75rem; }
+.reel-dots { display: flex; justify-content: center; gap: .5rem; }
 .reel-dots button { width: 8px; height: 8px; padding: 0; border-radius: 999px; border: 0; background: rgba(37, 44, 56, .3); cursor: pointer; transition: width .35s ease, background .35s ease; }
 .reel-dots button.on { width: 26px; background: var(--navy); }
 
-/* tablet: 3 cards */
 @media (max-width: 960px) {
-  .hero-art .reels { --w: 40%; --g1: 36; --sc1: .85; width: min(100%, 520px); aspect-ratio: 1 / .92; }
-  .hero-art .reels .reel[data-ad="2"] { --op: 0; visibility: hidden; pointer-events: none; }
+  .hero { --card-w: clamp(120px, 24vw, 190px); grid-template-columns: 1fr; gap: 1.75rem; }
+  .hero h1 { font-size: clamp(3.4rem, 13vw, 7rem); }
 }
-/* mobile: one main card with partial neighbours */
 @media (max-width: 560px) {
-  .hero-art .reels { --w: 62%; --g1: 60; --sc1: .84; --rot1: 3deg; width: 100%; aspect-ratio: 1 / 1.3; }
+  .hero { --card-w: min(62vw, 250px); }
+  .hero-art .reels { width: 100%; }
+  .hero-art .reels .reel[data-ad="1"] { --op: 0; visibility: hidden; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-art .reels .reel { transition: none; } }
+
+/* ---------- Universe: Polaroid masonry gallery ---------- */
+#universe .eyebrow { margin-bottom: .9rem; }
+#universe .h2 { margin-bottom: 1.1rem; }
+#universe .lead { margin-bottom: 0; }
+#universe .fine { margin-top: 3rem; }
+.gallery { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 1.5rem; align-items: start; margin-top: 3rem; }
+.g-col { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+
+.tile { position: relative; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; display: block; transform: none; animation: galIn .6s ease both; }
+@keyframes galIn { from { opacity: 0; transform: translateY(14px); } }
+.polaroid { position: relative; background: var(--pearl); color: var(--navy); padding: .6rem .6rem .55rem; border-radius: 6px; box-shadow: 0 14px 30px rgba(0, 0, 0, .35); transition: transform .35s ease, box-shadow .35s ease; }
+.tile:hover .polaroid, .tile:focus-within .polaroid { transform: translateY(-5px); box-shadow: 0 22px 40px rgba(0, 0, 0, .45); }
+.pol-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 3px; }
+.pol-img { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 3px; background: #dff6f8; }
+.pol-img > img, .pol-img > video, .pol-img > .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); border-radius: 0; transition: transform .6s ease; }
+.tile:hover .pol-img > img, .tile:hover .pol-img > video, .tile:hover .pol-img > .ph { transform: scale(1.05); }
+.pol-img .play-badge { left: auto; right: .6rem; top: .6rem; width: 26px; height: 26px; font-size: .55rem; z-index: 1; }
+.pol-cap { font-family: var(--mono); font-size: .74rem; line-height: 1.35; letter-spacing: .02em; padding: .65rem .15rem .1rem; min-height: 2.4em; color: var(--navy); text-align: left; }
+.polaroid .sticker { top: 1.15rem; left: 1.15rem; right: auto; font-family: var(--mono); font-size: .64rem; font-weight: 700; letter-spacing: .06em; padding: .25rem .6rem; background: var(--pink); border-color: var(--pink); animation: none; transform: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; z-index: 2; }
+.polaroid .deco.tr { top: -16px; right: -12px; }
+.polaroid .deco.br { bottom: 1.4rem; right: -12px; }
+
+@media (max-width: 960px) { .gallery, .g-col { gap: 1.25rem; } }
+@media (max-width: 560px) {
+  .gallery { margin-top: 2.25rem; }
+  .pol-img { aspect-ratio: 4 / 5 !important; }
+  .polaroid .deco { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tile { animation: none; } .polaroid, .pol-img > * { transition: none; } }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; padding: 1.25rem; background: rgba(17, 17, 17, .9); }
+.lb-card { position: relative; width: fit-content; max-width: min(92vw, 880px); max-height: 92vh; display: grid; gap: .6rem; padding: .8rem .8rem .9rem; border-radius: 8px; background: var(--pearl); color: var(--navy); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.lb-media { display: grid; place-items: center; max-height: 74vh; overflow: hidden; border-radius: 4px; background: #dff6f8; }
+.lb-media img, .lb-media video { display: block; width: auto; height: auto; max-width: 100%; max-height: 74vh; object-fit: contain; }
+.lb-ph { position: relative; width: min(80vw, 460px); height: auto; aspect-ratio: 4 / 5; }
+.lb-cap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--mono); font-size: .85rem; padding: 0 .2rem; }
+.lb-x, .lb-nav { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--navy); color: var(--pearl); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+.lb-x { top: -14px; right: -14px; }
+.lb-nav { top: 45%; }
+.lb-nav.prev { left: -20px; }
+.lb-nav.next { right: -20px; }
+@media (max-width: 640px) {
+  .lb-x { top: .5rem; right: .5rem; }
+  .lb-nav.prev { left: .5rem; }
+  .lb-nav.next { right: .5rem; }
+}
 
 /* ---------- Collection tiles with a cover photo ---------- */
 /* Photo stays untouched: no veil, no blur, no opacity. Only a restrained bottom gradient plus a solid cream text panel. */
