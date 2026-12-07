@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { REELS } from './media.js';
 import { Deco } from './Y2K.jsx';
+import Clip from './Clip.jsx';
 
 const FALLBACK = [
   { id: 'f1', title: 'GRWM', tone: 'a' },
@@ -26,7 +27,11 @@ function ReelCard({ reel, slot, i }) {
   return (
     <Tag className="reel" style={{ '--x': slot.x, '--y': slot.y, '--w': slot.w, '--r': slot.r, '--i': i }} {...props}>
       <div key={reel.id} className={`swap rt-${reel.tone || 'a'}`}>
-        {reel.thumb && <img src={reel.thumb} alt="" loading="lazy" />}
+        {reel.video ? (
+          <Clip src={reel.video} poster={reel.thumb} />
+        ) : (
+          reel.thumb && <img src={reel.thumb} alt="" loading="lazy" />
+        )}
         <span className="play" aria-hidden="true">▶</span>
         <span className="cap"><i>REEL</i>{reel.title}</span>
       </div>
@@ -41,7 +46,7 @@ export default function Hero() {
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || list.length <= SLOTS.length) return;
-    const t = setInterval(() => setOff((o) => (o + 1) % list.length), 4200);
+    const t = setInterval(() => setOff((o) => (o + 1) % list.length), 6000);
     return () => clearInterval(t);
   }, [list.length]);
 

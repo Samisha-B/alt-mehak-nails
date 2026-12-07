@@ -1,5 +1,6 @@
 import { UNIVERSE_ITEMS } from './media.js';
 import { Deco } from './Y2K.jsx';
+import Clip from './Clip.jsx';
 
 // Index of the tile -> small Y2K object overlapping its edge.
 const TILE_DECO = {
@@ -13,7 +14,9 @@ function Tile({ t, i }) {
   const d = TILE_DECO[i];
   const inner = (
     <>
-      {t.src ? (
+      {t.clip ? (
+        <Clip src={t.clip} poster={t.src} />
+      ) : t.src ? (
         <img src={t.src} alt={t.caption} loading="lazy" />
       ) : (
         <div className="ph" role="img" aria-label={t.caption}>
@@ -21,7 +24,7 @@ function Tile({ t, i }) {
           <span className="ph-label">{t.label}</span>
         </div>
       )}
-      {t.video && <span className="play-badge" aria-hidden="true">▶</span>}
+      {t.video && !t.clip && <span className="play-badge" aria-hidden="true">▶</span>}
     </>
   );
   return (
