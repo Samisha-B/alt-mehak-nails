@@ -9,6 +9,9 @@ import { useFx } from './fx.js';
 import { useHash, parseRoute } from './route.js';
 import { SOCIALS, CONTACT_EMAIL, POLICIES } from './site.js';
 
+const logoFiles = import.meta.glob('./assets/brand/logo.{png,svg,webp,jpg}', { eager: true, query: '?url', import: 'default' });
+const LOGO = Object.values(logoFiles)[0] || null;
+
 const LINKS = [
   ['Shop', '#collections'],
   ['Lock-in girl', '#lockin'],
@@ -49,7 +52,9 @@ export default function App() {
     <>
       <Cursor />
       <header className="nav">
-        <a href="#/" className="logo">ALT NAILS®</a>
+        <a href="#/" className={`logo ${LOGO ? 'has-img' : ''}`} aria-label="ALT NAILS home">
+          {LOGO ? <img src={LOGO} alt="ALT NAILS" /> : 'ALT NAILS®'}
+        </a>
         <nav aria-label="Main">
           <ul className={`links ${menu ? 'open' : ''}`}>
             {LINKS.map(([label, href]) => (

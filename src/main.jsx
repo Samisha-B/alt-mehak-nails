@@ -9,6 +9,7 @@ import './film.css';
 import './loader.css';
 import './shop.css';
 import './y2k.css';
+import './brand.css';
 
 createRoot(document.getElementById('root')).render(
   <>

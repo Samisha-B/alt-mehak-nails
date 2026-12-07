@@ -1,0 +1,4 @@
+.logo.has-img { display: inline-flex; align-items: center; }
+.logo.has-img::after { display: none; }
+.logo img { height: 38px; width: auto; display: block; }
+@media (max-width: 560px) { .logo img { height: 30px; } }
