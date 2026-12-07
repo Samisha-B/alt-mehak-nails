@@ -9,24 +9,37 @@ const FALLBACK = [
   { id: 'f3', title: 'nail reel', tone: 'c' },
   { id: 'f4', title: 'photo dump', tone: 'd' },
   { id: 'f5', title: 'behind the scenes', tone: 'e' },
-  { id: 'f6', title: 'flash portrait', tone: 'a' },
 ];
 
-const SLOTS = [
-  { w: '48%', x: '2%', y: '4%', r: '-5deg' },
-  { w: '38%', x: '56%', y: '0%', r: '4deg' },
-  { w: '34%', x: '10%', y: '58%', r: '3deg' },
-  { w: '44%', x: '50%', y: '40%', r: '-3deg' },
-];
-
-function ReelCard({ reel, slot, i }) {
-  const Tag = reel.href ? 'a' : 'div';
-  const props = reel.href
-    ? { href: reel.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open reel: ${reel.title}` }
-    : {};
+function ReelCard({ reel, d, onPick }) {
+  const front = d === 0;
+  const ad = Math.abs(d);
+  let Tag = 'div';
+  let props = {};
+  if (front && reel.href) {
+    Tag = 'a';
+    props = { href: reel.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open reel: ${reel.title}` };
+  } else if (!front) {
+    props = {
+      role: 'button',
+      tabIndex: ad > 2 ? -1 : 0,
+      'aria-label': `Bring forward: ${reel.title}`,
+      onClick: onPick,
+      onKeyDown: (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onPick();
+        }
+      },
+    };
+  }
   return (
-    <Tag className="reel" style={{ '--x': slot.x, '--y': slot.y, '--w': slot.w, '--r': slot.r, '--i': i }} {...props}>
-      <div key={reel.id} className={`swap rt-${reel.tone || 'a'}`}>
+    <Tag
+      className={`reel ${front ? 'front' : ''}`}
+      style={{ '--d': d, '--ad': ad, zIndex: 10 - ad * 3, opacity: ad > 2 ? 0 : 1, visibility: ad > 2 ? 'hidden' : 'visible' }}
+      {...props}
+    >
+      <div className={`swap rt-${reel.tone || 'a'}`}>
         {reel.video ? (
           <Clip src={reel.video} poster={reel.thumb} />
         ) : (
@@ -41,16 +54,22 @@ function ReelCard({ reel, slot, i }) {
 
 export default function Hero() {
   const list = REELS.length ? REELS : FALLBACK;
-  const [off, setOff] = useState(0);
+  const n = list.length;
+  const [active, setActive] = useState(0);
+  const [hold, setHold] = useState(false);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || list.length <= SLOTS.length) return;
-    const t = setInterval(() => setOff((o) => (o + 1) % list.length), 6000);
+    if (n < 2 || hold || reduce) return;
+    const t = setInterval(() => setActive((a) => (a + 1) % n), 4500);
     return () => clearInterval(t);
-  }, [list.length]);
+  }, [n, hold]);
 
-  const slots = SLOTS.slice(0, Math.min(SLOTS.length, list.length));
+  const dist = (i) => {
+    let d = (((i - active) % n) + n) % n;
+    if (d > n / 2) d -= n;
+    return d;
+  };
 
   return (
     <section className="hero" id="hero">
@@ -75,11 +94,23 @@ export default function Hero() {
         </div>
       </div>
       <div className="hero-art">
-        <div className="reels" aria-label="Alt Mehak reels">
-          {slots.map((slot, i) => (
-            <ReelCard key={i} reel={list[(off + i) % list.length]} slot={slot} i={i} />
+        <div
+          className="reels"
+          aria-label="Alt Mehak reels"
+          onMouseEnter={() => setHold(true)}
+          onMouseLeave={() => setHold(false)}
+        >
+          {list.map((reel, i) => (
+            <ReelCard key={reel.id} reel={reel} d={dist(i)} onPick={() => setActive(i)} />
           ))}
         </div>
+        {n > 1 && (
+          <div className="reel-dots">
+            {list.map((reel, i) => (
+              <button key={reel.id} className={i === active ? 'on' : ''} aria-label={`Show reel ${i + 1}`} aria-current={i === active} onClick={() => setActive(i)} />
+            ))}
+          </div>
+        )}
         <Deco kind="digicam" className="h-cam" r="-10deg" depth={18} />
         <Deco kind="sparkle" className="h-sp" r="8deg" depth={22} />
         <Deco kind="heart" className="h-ht" r="-8deg" depth={14} />

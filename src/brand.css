@@ -3,29 +3,62 @@
 .logo img { height: 38px; width: auto; display: block; }
 @media (max-width: 560px) { .logo img { height: 30px; } }
 
-/* Collection tiles with a cover photo: light veil + navy text so copy is always readable */
+/* ---------- Hero reels: 3D-style carousel, one card in front ---------- */
+.hero-art .reels { display: block; overflow: visible; width: min(100%, 440px); aspect-ratio: 1 / 1.25; padding: 0; transform: none; scroll-snap-type: none; margin-inline: auto; }
+.hero-art .reels .reel {
+  position: absolute; left: 50%; top: 50%; flex: none; width: 60%; animation: none; scroll-snap-align: none; cursor: pointer;
+  transform: translate(calc(-50% + var(--d, 0) * 64%), -50%) scale(calc(1 - var(--ad, 0) * .16)) rotate(calc(var(--d, 0) * 5deg));
+  filter: brightness(.9);
+  transition: transform .75s cubic-bezier(.2, .8, .2, 1), opacity .6s ease, filter .6s ease, box-shadow .6s ease, visibility .75s;
+}
+.hero-art .reels .reel.front { cursor: default; filter: none; box-shadow: 0 28px 54px rgba(22, 142, 171, .45); }
+.hero-art .reels a.reel.front { cursor: pointer; }
+.reel-dots { display: flex; justify-content: center; gap: .5rem; margin-top: 1rem; }
+.reel-dots button { width: 10px; height: 10px; padding: 0; border-radius: 999px; border: 1.5px solid var(--navy); background: transparent; cursor: pointer; transition: width .3s ease, background .3s ease; }
+.reel-dots button.on { width: 26px; background: var(--navy); }
+@media (prefers-reduced-motion: reduce) { .hero-art .reels .reel { transition: none; } }
+
+/* ---------- Collection tiles with a cover photo ---------- */
+/* Photo stays untouched: no veil, no blur, no opacity. Only a restrained bottom gradient plus a solid cream text panel. */
+.coll:has(.coll-art img) { padding: .85rem; }
+.coll-art:has(img)::after { display: none; }
+.coll-art img { filter: none; opacity: 1; }
 .coll-art:has(img)::before {
   content: '';
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48%;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(247, 245, 236, .6), rgba(247, 245, 236, 0) 70%),
-    rgba(247, 245, 236, .5);
-  transition: opacity .45s ease;
+  background: linear-gradient(to top, rgba(17, 17, 17, .4) 0%, rgba(17, 17, 17, .16) 50%, rgba(17, 17, 17, 0) 100%);
 }
-.coll:hover .coll-art:has(img)::before { opacity: .35; }
-.coll:has(.coll-art img) .coll-info h3,
-.coll:has(.coll-art img) .coll-info p,
-.coll:has(.coll-art img) .coll-info .micro {
-  color: var(--navy);
-  text-shadow: 0 0 14px rgba(247, 245, 236, .95), 0 0 4px rgba(247, 245, 236, .8);
+.coll:has(.coll-art img) .coll-info {
+  gap: .2rem;
+  padding: .8rem 1rem .9rem;
+  border-radius: 16px;
+  background: rgba(247, 245, 236, .96);
+  box-shadow: 0 6px 18px rgba(17, 17, 17, .22);
+  justify-items: start;
 }
-.coll:has(.coll-art img) .coll-info p { font-weight: 600; }
-.coll:has(.coll-art img) .coll-cta {
-  background: var(--navy);
-  color: var(--pearl);
-  border-color: var(--navy);
-  text-shadow: none;
+.coll:has(.coll-art img) .coll-info .micro { color: #0f6b83; opacity: 1; font-size: .7rem; text-shadow: none; }
+.coll:has(.coll-art img) .coll-info h3 { color: #14181f; font-size: clamp(1.6rem, 2.8vw, 2.4rem); text-shadow: none; }
+.coll:has(.coll-art img) .coll-info p { color: #2b3340; font-family: var(--body); font-size: .84rem; font-weight: 500; line-height: 1.35; max-width: none; text-shadow: none; }
+.coll:has(.coll-art img) .coll-cta { margin-top: .35rem; padding: .5rem 1.1rem; font-size: .82rem; background: var(--navy); color: var(--pearl); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+@media (min-width: 961px) {
+  .k1:has(.coll-art img) .coll-info,
+  .k2:has(.coll-art img) .coll-info,
+  .k3:has(.coll-art img) .coll-info,
+  .k4:has(.coll-art img) .coll-info { grid-template-columns: 1fr auto; column-gap: 1rem; align-items: end; }
+  .k1:has(.coll-art img) .coll-info > *,
+  .k2:has(.coll-art img) .coll-info > *,
+  .k3:has(.coll-art img) .coll-info > *,
+  .k4:has(.coll-art img) .coll-info > * { grid-column: 1; }
+  .k1:has(.coll-art img) .coll-info > .coll-cta,
+  .k2:has(.coll-art img) .coll-info > .coll-cta,
+  .k3:has(.coll-art img) .coll-info > .coll-cta,
+  .k4:has(.coll-art img) .coll-info > .coll-cta { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; }
 }
+/* keep decorative objects off the text panel */
+.coll:has(.coll-art img) .deco.br { bottom: auto; top: -18px; right: -14px; }
