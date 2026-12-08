@@ -1,45 +1,39 @@
-import { COLLECTIONS, productsIn } from './catalog.js';
+import { COLLECTIONS } from './catalog.js';
 import { COLLECTION_COVERS } from './media.js';
-import { Deco, Notif } from './Y2K.jsx';
-
-// Which Y2K object sits on which tile. Off Duty is intentionally clean.
-const DECO = {
-  'chrome-baby': { kind: 'digicam', pos: 'br', w: 'w-l', r: '-8deg' },
-  'aqua-dreams': { kind: 'cd', pos: 'tr', w: 'w-m', r: '12deg' },
-  'alt-after-dark': { kind: 'earphones', pos: 'tl', w: 'w-m', r: '-6deg' },
-  'doll-theory': { kind: 'flip', pos: 'tr', w: 'w-m', r: '10deg' },
-  'internet-girl': { kind: 'cursor', pos: 'br', w: 'w-s', r: '-4deg', notif: 'alt mehak is online' },
-};
+import Deco from './Y2K.jsx';
+import './collections-editorial.css';
 
 export default function Collections() {
   return (
-    <section id="collections" className="section shop">
-      <p className="eyebrow reveal">/ collection discovery</p>
-      <h2 className="h2 reveal">shop the <span className="hl">collections</span></h2>
-      <p className="lead reveal">Six little worlds of press-ons. Pick your mood and dive in.</p>
-      <div className="colls">
-        {COLLECTIONS.map((c, i) => {
-          const n = productsIn(c.id).length;
-          const cover = COLLECTION_COVERS[c.id];
-          const d = DECO[c.id];
+    <section id="collections" className="section shop" aria-labelledby="collections-title">
+      <header className="collection-heading">
+        <p className="eyebrow">/ collection discovery</p>
+        <h2 className="h2" id="collections-title">Shop the <span className="hl">Collections</span></h2>
+        <p className="lead">Six little worlds of press-ons. Pick your mood and dive in.</p>
+        <Deco kind="digicam" className="collection-camera" r="-8deg" depth={0} />
+      </header>
+      <div className="collection-grid">
+        {COLLECTIONS.map((collection, index) => {
+          const cover = COLLECTION_COVERS[collection.id];
           return (
-            <a key={c.id} href={`#/c/${c.id}`} className={`coll tone-${c.tone} k${i + 1} reveal`} style={{ '--d': `${(i % 3) * 90}ms` }}>
-              <div className="coll-art" aria-hidden="true">
-                {cover ? <img src={cover} alt="" loading="lazy" /> : <span className="glyph">{c.glyph}</span>}
+            <a key={collection.id} href={`#/c/${collection.id}`} className="collection-tile">
+              <div className={`collection-image tone-${collection.tone}`} aria-hidden="true">
+                {cover ? <img src={cover} alt="" loading="lazy" decoding="async" /> : <span>{collection.glyph}</span>}
               </div>
-              <div className="coll-info">
-                <span className="micro">{String(i + 1).padStart(2, '0')} / {n ? `${n} ${n === 1 ? 'set' : 'sets'}` : 'dropping soon'}</span>
-                <h3>{c.name}</h3>
-                <p>{c.blurb}</p>
-                <span className="coll-cta">Explore collection →</span>
+              <div className="collection-copy">
+                <span className="collection-number">{String(index + 1).padStart(2, '0')} / COLLECTION</span>
+                <h3>{collection.name}</h3>
+                <p>{collection.blurb}</p>
+                <span className="collection-link">Explore collection <span aria-hidden="true">→</span></span>
               </div>
-              {d && <Deco kind={d.kind} className={`${d.pos} ${d.w}`} r={d.r} depth={14} />}
-              {d && d.notif && <Notif className="coll-n">{d.notif}</Notif>}
             </a>
           );
         })}
       </div>
-      <a className="btn shop-cta" href="#/shop">Shop all sets</a>
+      <div className="collection-footer">
+        <a className="btn shop-cta" href="#/shop">Shop all sets</a>
+        <Deco kind="cd" className="collection-disc" r="12deg" depth={0} />
+      </div>
     </section>
   );
 }
