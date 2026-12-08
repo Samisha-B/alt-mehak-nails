@@ -1,6 +1,6 @@
 import { COLLECTIONS } from './catalog.js';
 import { COLLECTION_COVERS } from './media.js';
-import Deco from './Y2K.jsx';
+import { Deco } from './Y2K.jsx';
 import './collections-editorial.css';
 
 export default function Collections() {

@@ -11,10 +11,13 @@ import './shop.css';
 import './y2k.css';
 import './brand.css';
 import './editorial.css';
+import './scrapbook.css';
+import ScrapbookStickers from './ScrapbookStickers.jsx';
 
 createRoot(document.getElementById('root')).render(
   <>
     <Loader />
     <App />
+    <ScrapbookStickers />
   </>
 );

@@ -1,0 +1,26 @@
+#universe .gallery { position: relative; isolation: isolate; overflow: clip; padding: 4.4rem clamp(1.5rem, 5vw, 4rem); gap: clamp(1.5rem, 3.5vw, 3rem); background: repeating-linear-gradient(0deg, transparent 0 23px, #b394ac24 24px, transparent 25px), radial-gradient(circle at 1px 1px, #7a5a7018 .5px, transparent .8px) 0 0 / 6px 6px, #fff8ee; }
+#universe .gallery .g-col { gap: clamp(1.5rem, 3vw, 2.5rem); min-width: 0; }
+#universe .gallery .tile { display: block; padding: 0; background: transparent; box-shadow: none; transform: none; margin: 0; }
+#universe .gallery .tile .polaroid { --tilt: -2deg; rotate: var(--tilt); background: linear-gradient(155deg, #fff, #fffaf0); padding: clamp(.55rem, 1.15vw, .95rem); border: 1px solid #e8dfd3; border-radius: 4px 5px 6px 3px; box-shadow: 1px 3px 4px #38243719, 3px 9px 18px #38243727; }
+#universe .gallery .tile:nth-child(even) .polaroid { --tilt: 1.5deg; }
+#universe .gallery .g-col:nth-child(2) .tile:nth-child(odd) .polaroid { --tilt: .45deg; }
+#universe .gallery .pol-img { display: block; overflow: hidden; border-radius: 2px; }
+#universe .gallery .pol-cap { position: static; padding: .55rem .1rem .15rem; min-height: 2.25rem; line-height: 1.35; font: .9rem/1.35 'Segoe Print', 'Bradley Hand', cursive; }
+#universe .gallery .polaroid > .sticker, #universe .gallery .polaroid > .deco { display: none; }
+#universe .scrap-stickers { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#universe .scrap-stickers .deco { --w: clamp(1.5rem, 3.5vw, 3.2rem); }
+#universe .scrap-camera { top: 1.15rem; left: 18%; }
+#universe .scrap-phone { right: .4rem; top: 34%; }
+#universe .scrap-heart { bottom: 1rem; left: 43%; animation: none; }
+#universe .scrap-sparkle { top: 1.5rem; right: 20%; animation: none; }
+#universe .scrap-photo { position: absolute; width: clamp(3rem, 6vw, 5.2rem); text-align: center; filter: drop-shadow(1px 3px 3px #44254555); rotate: var(--sticker-angle); }
+#universe .scrap-photo > span, #universe .scrap-photo img { display: block; aspect-ratio: 1; }
+#universe .scrap-photo > span { padding: .28rem; background: white; border-radius: 56% 44% 49% 51% / 44% 54% 46% 56%; overflow: hidden; }
+#universe .scrap-photo img { width: 100%; object-fit: cover; border-radius: inherit; }
+#universe .scrap-photo small { color: #642b4e; font: .72rem/1 'Segoe Print', 'Bradley Hand', cursive; }
+#universe .scrap-portrait { --sticker-angle: -10deg; top: .55rem; left: 47%; }
+#universe .scrap-outfit { --sticker-angle: 9deg; bottom: .4rem; right: 12%; }
+#universe .scrap-nails { --sticker-angle: -8deg; bottom: .4rem; left: 9%; }
+@media (max-width: 560px) { #universe .gallery { padding: 4rem 1.15rem 4.45rem; } #universe .scrap-phone { display: none; } #universe .scrap-stickers .deco { animation: none; translate: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { #universe .gallery .tile .polaroid { transition: translate .25s ease, box-shadow .25s ease; } #universe .gallery .tile:hover .polaroid { translate: 0 -4px; box-shadow: 2px 12px 22px #38243732; } #universe .scrap-photo { pointer-events: auto; transition: scale .25s ease, rotate .25s ease; } #universe .scrap-photo:hover { scale: 1.07; rotate: calc(var(--sticker-angle) + 4deg); } }
+@media (prefers-reduced-motion: reduce) { #universe .scrap-stickers .deco { animation: none; translate: none; } }
