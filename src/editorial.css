@@ -1,0 +1,44 @@
+/* Homepage-only editorial layer; catalog and calculator logic stay untouched. */
+#hero { background: radial-gradient(ellipse at 75% 20%, #e8ffff 0, transparent 48%), linear-gradient(155deg, #7aeee5, #46d9d5); }
+#hero h1, main > section .h2 { font-family: Anton, Impact, 'Arial Narrow', sans-serif; }
+#hero .tag { max-width: 32ch; }
+#film:not(.static) { height: 245vh; }
+#collections { background: linear-gradient(180deg, #d6f8f6, #f8f4ec 76%); }
+#collections .coll { transition: transform .24s ease, box-shadow .24s ease; }
+#collections .coll-art img, #universe .pol-img img { transition: transform .36s ease; }
+#universe { color: #252c38; background: radial-gradient(ellipse at 85% 12%, #f5b8d7, transparent 32%), linear-gradient(165deg, #c0f6f1, #e1eef7 55%, #f7e9ef); }
+#universe .h2, #universe .lead, #universe .fine, #universe .eyebrow { color: #252c38; }
+#universe .hl { color: #252c38; text-decoration: underline wavy #aa386d; text-underline-offset: .12em; }
+#universe .gallery { margin-block: 2rem; padding: clamp(1rem, 3vw, 2.5rem); background: repeating-linear-gradient(0deg, #fff8f1 0 23px, #dfd6e0 24px, #fff8f1 25px); border: 1px solid #252c38; border-radius: 12px; box-shadow: .45rem .45rem 0 #252c38; }
+#universe .tile { margin-inline: .35rem; }
+#universe .polaroid { position: relative; background: #fffdfa; color: #252c38; box-shadow: 0 8px 18px #252c3830; }
+#universe .polaroid::before { content: ''; pointer-events: none; position: absolute; z-index: 1; width: 3.8rem; height: 1rem; top: -.35rem; left: 18%; transform: rotate(-9deg); background: #f5b8d7db; }
+#universe .g-col:nth-child(even) .polaroid::before { left: 54%; transform: rotate(12deg); background: #a4e9efdb; }
+#universe .pol-cap { color: #252c38; font-family: 'Segoe Print', 'Bradley Hand', cursive; }
+#universe .gallery :focus-visible { outline: 3px solid #783054; outline-offset: 3px; }
+#lockin { background: linear-gradient(180deg, #e1f6f5, #a4e9ef); }
+#lockin .desk, #size .window { border: 1px solid #252c38; box-shadow: .35rem .35rem 0 #252c38; }
+#lockin .titlebar, #size .titlebar { background: #252c38; color: #fffdfa; }
+#lockin .steps { padding-left: 1.5rem; list-style: decimal-leading-zero; }
+#measure { background: #f7f5ec; }
+#measure .mfig { padding: clamp(.5rem, 1.5vw, 1.25rem); }
+#measure .mfig svg { width: 100%; height: auto; }
+#size { background: linear-gradient(180deg, #def7f4, #a4e9ef); }
+#size .mm input { min-height: 44px; }
+@media (min-width: 961px) {
+  #collections .colls { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #collections .colls > .coll { grid-column: span 2; grid-row: auto; }
+  #collections .colls > .coll:nth-child(1), #collections .colls > .coll:nth-child(6) { grid-column: span 4; }
+  #universe .g-col:nth-child(2) { padding-top: 2rem; }
+  #universe .g-col:nth-child(3) { padding-top: .65rem; }
+  #universe .tile:nth-child(odd) .polaroid { rotate: -1.5deg; }
+  #universe .tile:nth-child(even) .polaroid { rotate: 1.5deg; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #collections .coll:hover { transform: translateY(-4px) rotate(-.4deg); }
+  #collections .coll:hover .coll-art img, #universe .pol-btn:hover img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #collections .coll, #collections .coll-art img, #universe .pol-img img { transition: none; }
+}

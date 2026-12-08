@@ -10,6 +10,7 @@ import './loader.css';
 import './shop.css';
 import './y2k.css';
 import './brand.css';
+import './editorial.css';
 
 createRoot(document.getElementById('root')).render(
   <>
