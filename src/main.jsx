@@ -14,6 +14,7 @@ import './editorial.css';
 import './scrapbook.css';
 import ScrapbookStickers from './ScrapbookStickers.jsx';
 import './direction.css';
+import './browse-editorial.css';
 
 createRoot(document.getElementById('root')).render(
   <>

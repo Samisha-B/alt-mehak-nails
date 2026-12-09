@@ -1,0 +1,19 @@
+main > .chero { padding-block:clamp(2rem,6vw,4.5rem); background:#fffaf0; border-bottom:1px solid #191a2333; }
+main > .chero .big-glyph { display:none; }
+main > .chero .lead { max-width:55ch; }
+main .shop .browser-bar { padding:clamp(.85rem,2vw,1.35rem); background:#fffdf7; border:1px solid #191a2333; border-radius:12px; }
+main .shop .row-tools :is(input,select) { min-height:44px; }
+main .shop .grid > .card { display:flex; flex-direction:column; }
+main .shop .card-body { flex:1; display:flex; flex-direction:column; gap:.45rem; }
+main .shop .card-body .buy { margin-top:auto; padding-top:.35rem; }
+main .shop .card .media { aspect-ratio:4/5; }
+.qv .qv-body .size-opt { min-height:44px; }
+.qv .qv-body .note a { display:inline-block; text-underline-offset:.2em; }
+.qv .qv-body > .big-btn { min-height:48px; }
+@media (max-width:760px) {
+  .qv-back { align-items:end; padding:0; }
+  .qv-back .qv { width:100%; max-height:94dvh; border-radius:18px 18px 0 0; }
+  .qv .qv-media .media { aspect-ratio:16/9; max-height:32dvh; }
+  .qv .qv-body { padding-bottom:max(1rem,env(safe-area-inset-bottom)); }
+  .qv .qv-body > .big-btn { position:sticky; bottom:0; z-index:1; box-shadow:0 0 0 .45rem #f7f5ec; }
+}
