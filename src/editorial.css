@@ -42,3 +42,23 @@
   html { scroll-behavior: auto; }
   #collections .coll, #collections .coll-art img, #universe .pol-img img { transition: none; }
 }
+/* ALT NAILS® — smoked-aqua glass navbar */
+header.nav {
+  background: #182b36; /* Fallback when backdrop blur is unavailable */
+  color: #fffaf0;
+  box-shadow:
+    inset 0 -1px 0 rgb(164 233 239 / 32%),
+    0 6px 22px rgb(18 32 44 / 16%);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header.nav {
+    background: linear-gradient(
+      115deg,
+      rgb(24 53 62 / 92%),
+      rgb(18 27 43 / 88%)
+    );
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(16px) saturate(135%);
+  }
+}
