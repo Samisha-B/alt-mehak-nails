@@ -13,6 +13,7 @@ import './brand.css';
 import './editorial.css';
 import './scrapbook.css';
 import ScrapbookStickers from './ScrapbookStickers.jsx';
+import './direction.css';
 
 createRoot(document.getElementById('root')).render(
   <>
