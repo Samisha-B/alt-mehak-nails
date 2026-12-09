@@ -1,0 +1,13 @@
+.home-opening .hero { border-bottom:1px solid #191a2333; }
+#film.campaign-edit { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:clamp(1rem,4vw,3rem); align-items:center; background:#191a23; color:#fffaf0; padding-block:clamp(1.75rem,4vw,3.5rem); }
+.campaign-edit .eyebrow { color:#f7b9da; }
+.campaign-edit video { width:100%; aspect-ratio:16/9; max-height:22rem; object-fit:contain; border:1px solid #ffffff40; border-radius:12px; background:#111; }
+.campaign-edit .btn { margin-top:1rem; }
+.length-guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); align-items:center; gap:clamp(1.25rem,4vw,3rem); background:#fffaf0; }
+.length-guide svg { width:100%; }
+.length-guide .steps { padding:1rem 0 1rem 1.4rem; }
+.sizing-flow .sizing-next { display:none; background:#fffaf0; padding-block:0 3rem; }
+.sizing-flow:has(.size-main .result) .sizing-next { display:block; }
+.sizing-flow:has(.size-main .result) #size { padding-bottom:1.75rem; }
+#lockin .panel[hidden] { display:none; }
+@media (max-width:680px) { #film.campaign-edit,.length-guide { grid-template-columns:minmax(0,1fr); } }
