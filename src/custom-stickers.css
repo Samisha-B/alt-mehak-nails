@@ -1,0 +1,8 @@
+#universe .gallery:has(.custom-stickers) { padding-block: clamp(5.5rem, 11vw, 8rem); }
+#universe .custom-stickers img { position: absolute; left: var(--x); width: clamp(3rem, 9.5vw, 7rem); height: clamp(3rem, 9.5vw, 7rem); object-fit: contain; transform: translateX(-50%) rotate(var(--tilt)); filter: drop-shadow(0 3px 3px #44254555); }
+#universe .custom-stickers .sticker-top { top: .35rem; }
+#universe .custom-stickers .sticker-bottom { bottom: .35rem; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #universe .custom-stickers img { pointer-events: auto; transition: transform .24s ease; }
+  #universe .custom-stickers img:hover { transform: translateX(-50%) translateY(-2px) rotate(calc(var(--tilt) + 4deg)) scale(1.05); }
+}
