@@ -1,8 +1,14 @@
 #universe .gallery:has(.custom-stickers) { padding-block: clamp(5.5rem, 11vw, 8rem); }
-#universe .custom-stickers img { position: absolute; left: var(--x); width: clamp(3rem, 9.5vw, 7rem); height: clamp(3rem, 9.5vw, 7rem); object-fit: contain; transform: translateX(-50%) rotate(var(--tilt)); filter: drop-shadow(0 3px 3px #44254555); }
-#universe .custom-stickers .sticker-top { top: .35rem; }
-#universe .custom-stickers .sticker-bottom { bottom: .35rem; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #universe .custom-stickers img { pointer-events: auto; transition: transform .24s ease; }
-  #universe .custom-stickers img:hover { transform: translateX(-50%) translateY(-2px) rotate(calc(var(--tilt) + 4deg)) scale(1.05); }
-}
+#universe .custom-stickers { z-index: auto; }
+#universe .custom-stickers img { position: absolute; left: var(--x); top: var(--y); width: var(--size); height: auto; object-fit: contain; transform: translate(-50%, -50%) rotate(var(--angle)); filter: drop-shadow(0 4px 4px #44254555); z-index: var(--layer, 4); }
+#universe .custom-stickers img:nth-child(1) { --x: 16%; --y: 7%; --size: clamp(4rem, 13vw, 10rem); --angle: -13deg; }
+#universe .custom-stickers img:nth-child(2) { --x: 65%; --y: 34%; --size: clamp(3rem, 8vw, 6rem); --angle: 17deg; --layer: 0; }
+#universe .custom-stickers img:nth-child(3) { --x: 93%; --y: 52%; --size: clamp(3rem, 8vw, 6rem); --angle: -10deg; }
+#universe .custom-stickers img:nth-child(4) { --x: 35%; --y: 76%; --size: clamp(2.5rem, 7vw, 5rem); --angle: 12deg; --layer: 0; }
+#universe .custom-stickers img:nth-child(5) { --x: 73%; --y: 92%; --size: clamp(4rem, 12vw, 9rem); --angle: -7deg; }
+#universe .custom-stickers::before, #universe .custom-stickers::after { position: absolute; color: #512e47; font: clamp(.72rem, 1.4vw, 1rem)/1.4 'Segoe Print', 'Bradley Hand', cursive; padding: .4rem .8rem; box-shadow: 1px 3px 4px #44254530; z-index: 3; clip-path: polygon(0 7%, 19% 0, 76% 6%, 100% 1%, 97% 93%, 62% 100%, 21% 94%, 2% 100%); }
+#universe .custom-stickers::before { content: 'from my camera roll'; left: 20%; top: 2%; rotate: 8deg; background: repeating-linear-gradient(45deg, #f8cce1 0 7px, #ffe2ee 7px 14px); }
+#universe .custom-stickers::after { content: 'little things worth keeping'; right: 12%; bottom: 3%; rotate: -8deg; background: linear-gradient(125deg,#f8e3f2,#c7f1f3,#fff7df); }
+@media (max-width: 960px) { #universe .custom-stickers img:nth-child(2) { --x: 50%; } #universe .custom-stickers img:nth-child(4) { --x: 49%; } }
+@media (max-width: 560px) { #universe .custom-stickers img:nth-child(1) { --x: 19%; --y: 2rem; } #universe .custom-stickers img:nth-child(2) { --x: 9%; --y: 28%; --size: 2.4rem; } #universe .custom-stickers img:nth-child(3) { --x: 95%; --size: 2.2rem; } #universe .custom-stickers img:nth-child(4) { --x: 10%; --size: 2.3rem; } #universe .custom-stickers img:nth-child(5) { --x: 76%; --y: calc(100% - 2.4rem); } #universe .custom-stickers::before { left: 35%; top: .8rem; } #universe .custom-stickers::after { right: 33%; bottom: 1rem; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { #universe .custom-stickers img { transition: transform .24s ease; } #universe .custom-stickers img:nth-child(1), #universe .custom-stickers img:nth-child(5) { pointer-events: auto; } #universe .custom-stickers img:hover { transform: translate(-50%, -53%) rotate(calc(var(--angle) + 4deg)) scale(1.05); } }
