@@ -1,30 +1,31 @@
 /* HERO ONLY.
-   The video keeps its native 16:9 ratio, anchored right: width = min(100%, native width, (100svh - nav) x ratio).
-   The VIDEO'S HEIGHT SETS THE HERO HEIGHT, so the hero ends exactly where the character is cut off.
-   The hero starts at the very top of the page (under the floating glass nav): a nav-height strip of padding is added on top and the
-   same amount pulled back with a negative margin, so the video, headline and buttons stay exactly where they were.
-   Background: the video's own aqua gradient, rebuilt in CursorHero.jsx (--hx-bg / --hx-c0 / --hx-c1).
+   The hero starts at the very top of the page (y = 0) with the floating nav on top of it. ONE continuous background runs from the top edge
+   down past the video: the video's own aqua gradient (rebuilt in CursorHero.jsx as --hx-bg / --hx-c0 / --hx-c1), flat light colour above it and
+   the darkest colour below it, so there is no separate bar. The video's TOP and LEFT edges are feathered into that background.
+   The video keeps its native 16:9 ratio, anchored right: width = min(100%, native width, (100svh - nav) x ratio); a nav-height of padding on top
+   keeps it exactly where it was.
+   JOIN WITH THE REELS SECTION: the hero's bottom edge is a clip-path tilted at the same angle as the pink strip (-3deg) and runs along the middle
+   of that strip (strip centre = bottom of the video, strip tilt = tan(3deg) x half the viewport). The hero gets --hx-ext of extra background
+   below it for that, pulled back with a negative margin so nothing below moves. The strip covers the line from edge to edge.
    Fonts: headline Anton, greeting Caveat, everything else Figtree (500 / 700).
    NOTE: this file loads before styles.css, so rules that must beat .btn / .chip / .tag use the .hx-hero prefix. */
 
-:root{--rb-drop:calc(24px + 2.7vw)} /* how far the crossed hero strips sit below the hero/reels join */
+:root{--rb-drop:0px;--hx-tilt:calc(50vw * .0524);--hx-ext:calc(var(--hx-tilt) + 8px)}
 
-.hx-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;margin:calc(-1 * var(--nav-h,64px)) 0 0;padding-top:var(--nav-h,64px);
+.hx-hero{position:relative;z-index:2;isolation:isolate;overflow:hidden;display:grid;margin:0 0 calc(-1 * var(--hx-ext));padding:var(--nav-h,64px) 0 var(--hx-ext);
   grid-template-columns:minmax(var(--gutter,1.25rem),1fr) minmax(0,var(--maxw,1200px)) minmax(var(--gutter,1.25rem),1fr);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--hx-ext) - var(--hx-tilt)),0 calc(100% - var(--hx-ext) + var(--hx-tilt)));
   background-color:var(--hx-c1,#62E6DF);
   background-image:var(--hx-bg,linear-gradient(to bottom,#c9f6f3 0%,#8fecea 45%,#62E6DF 100%)),linear-gradient(var(--hx-c0,#c9f6f3),var(--hx-c0,#c9f6f3));
   background-repeat:no-repeat;background-position:left var(--nav-h,64px),left top;background-size:100% var(--hx-vh,100%),100% var(--nav-h,64px);
   font-family:'Figtree',var(--body),system-ui,sans-serif}
 
-/* left column: one left edge (the same edge as the nav logo), centred between the nav and the strips.
-   The crossed strips cover only the bottom ~24px of the hero, so the group keeps that much extra room underneath. */
+/* left column: one left edge (the same edge as the nav logo), centred beside the video */
 .hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;justify-self:start;min-width:0;text-align:left;
   padding-block:clamp(.5rem,1.6svh,1.2rem) calc(clamp(.5rem,1.6svh,1.2rem) + 24px)}
 .hx-hello{display:block;position:relative;z-index:2;margin:0 0 1.15rem;font-family:'Caveat',cursive;font-weight:700;font-size:clamp(1.6rem,min(2.8vw,4.6svh),2.4rem);line-height:1;color:#ff2e93}
 
-/* HEADLINE: Anton, caps, three stacked lines, staggered, one -3deg tilt for the block.
-   The size is capped so the widest line (WASSUP!!!) stops well short of her hand (about 46% of the video frame),
-   and by the hero height so the whole block fits. */
+/* HEADLINE: Anton, caps, three stacked lines, staggered, one -3deg tilt for the block */
 .hx-title{margin:0;display:grid;justify-items:start;font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.84;
   font-size:clamp(2.6rem,min(7.4vw,calc((100svh - var(--nav-h,64px)) * .165)),8.4rem);rotate:-3deg;transform-origin:left center}
 .hx-l{display:block;white-space:nowrap;paint-order:stroke fill}
@@ -32,7 +33,6 @@
 .hx-l2{color:#fff;margin-left:.28em;-webkit-text-stroke:2px #111;text-shadow:.045em .05em 0 #ff2e93}
 .hx-l3{color:#111;margin-left:.12em;-webkit-text-stroke:2px #fff;text-shadow:.045em .05em 0 #fff}
 
-/* everything else stays small so the headline dominates */
 .hx-hero .hx-tag{margin:24px 0 0;max-width:24rem;font-family:'Figtree',sans-serif;font-weight:500;font-size:clamp(.92rem,min(1.25vw,2.4svh),1.05rem);line-height:1.4;color:#06303a}
 .hx-hero .hx-cta{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
 .hx-hero .hx-cta .btn{height:3rem;min-height:0;min-width:0;padding:0 1.6rem;font:700 .95rem/1 'Figtree',sans-serif;letter-spacing:.01em;white-space:nowrap}
@@ -41,7 +41,6 @@
 .hx-hero .chip{font:700 .7rem/1 'Figtree',sans-serif;letter-spacing:.06em;padding:.45rem .8rem;color:#06303a;background:rgba(255,255,255,.78);border:1.5px solid rgba(6,48,58,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
 .hx-hero .chip .dot{background:#ff2e93}
 
-/* short laptop screens: tighten the vertical rhythm */
 @media (max-height:760px) and (min-width:900px){
   .hx-title{font-size:clamp(2.6rem,min(7.4vw,calc((100svh - var(--nav-h,64px)) * .155)),8.4rem)}
   .hx-hero .hx-tag{margin-top:16px}
@@ -53,19 +52,18 @@
 .hx-media{grid-column:1 / -1;grid-row:1;justify-self:end;align-self:start;position:relative;z-index:1;
   width:min(100%,var(--hx-nw,9999px),calc((100svh - var(--nav-h,64px)) * var(--hx-r,1.7778)));
   aspect-ratio:var(--hx-r,1.7778)}
+/* the video's LEFT and TOP edges fade into the background (both masks together) */
 .hx-fx{position:absolute;inset:0;z-index:1;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%);mask-image:linear-gradient(to right,transparent 0,#000 18%)}
-/* soft cover over the top-left corner of the video frame (empty backdrop). It blurs whatever sits underneath and fades out on every
-   side, so any badge burned into that corner is smoothed away and there is no visible rectangle. */
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%),linear-gradient(to bottom,transparent 0,#000 9%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 18%),linear-gradient(to bottom,transparent 0,#000 9%);mask-composite:intersect}
+/* soft cover over the top-left corner of the video frame: blurs what is underneath and fades out on every side, so there is no visible rectangle */
 .hx-media::before{content:'';position:absolute;z-index:2;left:0;top:0;width:34%;height:22%;pointer-events:none;
   -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
   -webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 0 0,#000 45%,transparent 100%)}
 .hx-video,.hx-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;background:transparent;pointer-events:none;user-select:none}
 .hx-fx .yx-svg{position:absolute;right:6%;bottom:0;height:96%;width:auto;aspect-ratio:400/520;max-height:none;pointer-events:none}
 
-/* decorations (the original Y2K.jsx objects), as % of the video frame, kept off her face, her raised hand (x 46-56%, y 55-90%)
-   and the text: star, CD and a small column in the backdrop above the headline's right end, sparkle and heart on the right edge,
-   camera on the lace at the lower right. */
+/* decorations (the original Y2K.jsx objects), kept off her face, her raised hand and the text */
 .hx-media .yx-sticker{z-index:4}
 .hx-media .hx1{top:10%;left:40%;width:clamp(30px,2.8vw,50px)}
 .hx-media .hx2{top:30%;left:41%;width:clamp(36px,3.4vw,56px)}
@@ -73,23 +71,23 @@
 .hx-media .hx4{top:80%;left:86%;width:clamp(56px,5.2vw,86px)}
 .hx-media .hx5{top:46%;left:95%;width:clamp(28px,2.6vw,44px)}
 
-/* SVG fallback character reacts to the cursor too */
 .hx-hero .yx-head{transform:translate(calc(var(--lx) * 16px),calc(var(--ly,0) * 7px)) rotate(calc(var(--lx) * 5deg));transform-origin:200px 330px}
 .hx-hero .yx-pupils{transform:translate(calc(var(--lx) * 7px),calc(var(--ly,0) * 4px))}
 
-/* the crossed strips over the hero / pink join: lowered so they cover only the very bottom of the hero (about 24px).
-   The pink section below starts its content fully below the lowest edge of the strips. */
+/* the crossed strips sit centred on the hero / reels join (centre = bottom of the video). The pink section below starts its content below them. */
 .yx-cross .yx-rband{top:var(--rb-drop)}
 main > .yx-cross + .section{padding-top:max(clamp(4rem,9vw,7rem),calc(var(--rb-drop) + 48px + 2.7vw + 2.5rem))}
 
 /* mobile / small tablet: stacked. Heading and buttons first, then the video cropped toward the right. */
 @media (max-width:899px){
-  .hx-hero{display:flex;flex-direction:column;background-color:var(--hx-c0,#c9f6f3);background-position:left bottom,left top}
+  .hx-hero{display:flex;flex-direction:column;
+    background-position:left calc(100% - var(--hx-ext)),left top;
+    background-size:100% var(--hx-vh,100%),100% calc(100% - var(--hx-ext) - var(--hx-vh,0px))}
   .hx-copy{padding:clamp(1.25rem,5vw,2rem) var(--gutter,1.25rem) 1rem;align-self:stretch}
   .hx-title{font-size:clamp(3rem,16vw,5.4rem)}
   .hx-media{width:100%;aspect-ratio:4/5;max-height:72svh;touch-action:pan-y}
   .hx-media::before{display:none}
-  .hx-fx{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 6%);mask-image:linear-gradient(to bottom,transparent 0,#000 6%)}
+  .hx-fx{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8%);mask-image:linear-gradient(to bottom,transparent 0,#000 8%)}
   .hx-video{object-fit:cover;object-position:right center}
   .hx-media .hx1{top:4%;left:4%;width:34px}
   .hx-media .hx2{display:none}

@@ -1,23 +1,25 @@
-/* REELS: a self-moving 3D curved slider. Reels glide around a concave arc by themselves (no buttons): the one at the centre faces you,
-   the ones on each side turn in toward the middle and come forward at the outer edges, like the inside of a curved wall.
-   Position is set every frame from JS (--o = signed distance from centre, --ao = absolute, --act = 1 at centre, --sc = scale).
+/* REELS: a full-width curved 3D slider, like standing inside a cylinder.
+   JS places each card from its distance to the centre: x = R sin(a), z = R (1 - cos a), rotateY(-a). The centre card faces you and sits furthest back;
+   cards toward both sides turn inward, come closer and look larger (CSS perspective), so the tops and bottoms form a smooth arc.
+   Cards are 9:16, spaced evenly along the arc (pitch = 1.1 x width), and repeat endlessly.
    This file loads before y2k2.css, so the rules use the .yx-reels prefix. */
 
-.yx-reels .rc-stage{--cw:clamp(150px,19vw,270px);--ch:calc(var(--cw) * 16 / 9);position:relative;height:calc(var(--ch) + 4.5rem);margin-top:1.5rem;perspective:1500px;perspective-origin:50% 38%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.yx-reels .rc-stage{--cw:clamp(150px,14vw,280px);--ch:calc(var(--cw) * 16 / 9);position:relative;width:100vw;margin:1.5rem 0 0 calc(50% - 50vw);height:calc(var(--ch) * 1.5);
+  perspective:calc(var(--cw) * 10.2);perspective-origin:50% 50%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .yx-reels .rc-stage:active{cursor:grabbing}
-.yx-reels .rc-track{list-style:none;margin:0;padding:0;position:relative;height:100%;transform-style:preserve-3d}
+.yx-reels .rc-track{position:absolute;inset:0;list-style:none;margin:0;padding:0;transform-style:preserve-3d}
+.yx-reels .rc-item{position:absolute;left:50%;top:50%;width:var(--cw);height:var(--ch);margin:calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);visibility:hidden;will-change:transform}
 
-.yx-reels .rc-item{--o:0;--ao:0;--act:1;--sc:1;position:absolute;left:50%;top:1.5rem;width:var(--cw);height:var(--ch);opacity:0;
-  transform:translateX(calc(-50% + var(--o) * var(--cw) * .84)) translateZ(calc(var(--ao) * 55px)) rotateY(calc(var(--o) * -1 * 24deg)) scale(var(--sc));will-change:transform,opacity}
-.yx-reels .rc-item::after{content:'';position:absolute;inset:-9px;border-radius:32px;border:3px solid var(--aq);opacity:var(--act);pointer-events:none}
-
-.yx-reels .rc-reel{position:relative;display:block;width:100%;height:100%;border-radius:22px;overflow:hidden;color:#fff;background:var(--navy2);border:4px solid #fff;outline:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);text-decoration:none;cursor:inherit}
+.yx-reels .rc-reel{position:relative;display:block;width:100%;height:100%;padding:0;margin:0;border-radius:18px;overflow:hidden;color:#fff;background:var(--navy2);border:3px solid #fff;outline:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);cursor:pointer;font:inherit;text-align:left}
 .yx-reels .rc-reel img,.yx-reels .rc-reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.yx-reels .rc-reel::after{content:'';position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(17,17,17,.65));pointer-events:none}
-.yx-reels .rc-reel::before{content:'';position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.14);opacity:calc(1 - var(--act));pointer-events:none}
+.yx-reels .rc-reel::after{content:'';position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,rgba(17,17,17,.6));pointer-events:none}
+.yx-reels .rc-reel:focus-visible{outline:3px solid var(--aq);outline-offset:2px}
 .yx-reels .yx-reels-ctl{margin-top:1.25rem}
 
+/* the two little stickers sit below the strip, not under it */
+.yx-reels .rs1{top:calc(2.7vw + 4.5rem)}
+.yx-reels .rs2{top:calc(2.7vw + 4.5rem)}
+
 @media (max-width:700px){
-  .yx-reels .rc-stage{--cw:clamp(150px,52vw,230px)}
-  .yx-reels .rc-item{transform:translateX(calc(-50% + var(--o) * var(--cw) * .9)) translateZ(calc(var(--ao) * 36px)) rotateY(calc(var(--o) * -1 * 20deg)) scale(var(--sc))}
+  .yx-reels .rc-stage{--cw:clamp(150px,48vw,230px)}
 }
