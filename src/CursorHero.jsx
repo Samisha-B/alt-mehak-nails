@@ -3,7 +3,8 @@ import './herochar.css';
 import Sticker from './Stickers.jsx';
 
 // Character assets live in src/assets/hero/ (see the README there).
-//  1) look.mp4 / look.webm            : shown as a <video>; its currentTime is eased toward the cursor position.
+//  1) look.mp4 / look.webm            : shown as a <video>. It is downloaded completely into memory first, then its
+//                                       currentTime is eased toward the cursor position. Re-encode it with -g 1 (see README).
 //  2) frame-00.webp ... frame-NN.webp : ordered LEFT -> RIGHT, drawn to a canvas sized to its displayed size x devicePixelRatio.
 //  3) nothing                         : built-in SVG character
 // FLIP: set to false if she turns the wrong way for your clip.
@@ -88,11 +89,13 @@ export default function CursorHero() {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    let alive = true, ready = false, dirty = true, visible = true, sampled = false, tries = 0;
+    // ready = size/duration known. armed = the whole video is in memory, so cursor control is allowed.
+    let alive = true, ready = false, armed = MODE !== 'video', dirty = true, visible = true, sampled = false, still = false, tries = 0, reported = false;
     let dur = 0, lastSet = -1, fw = 0, fh = 0;
+    let blobUrl = null, posterUrl = null;
     let imgs = [];
 
-    // Mouse: tracked across the WHOLE hero, with a dead zone around its centre.
+    // Mouse: tracked across the WHOLE hero, with a dead zone around its centre. This is the only pointermove listener.
     const onMove = (e) => {
       if (e.pointerType === 'touch') return;
       const r = hero.getBoundingClientRect();
@@ -122,8 +125,8 @@ export default function CursorHero() {
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) dirty = true; });
     io.observe(hero);
 
-    // Rebuild the video's own backdrop gradient: sample several points down its LEFT edge and paint the hero with them.
-    // A black / not-yet-decoded frame is rejected (returns false) and sampling is retried on a later frame.
+    // Rebuild the video's own backdrop gradient from several points down its LEFT edge (re-done for every new file,
+    // because it is read from the video at runtime). A black / not-yet-decoded frame is rejected and retried.
     const trySample = (src) => {
       if (sampled) return true;
       try {
@@ -159,12 +162,36 @@ export default function CursorHero() {
       else if (MODE === 'frames' && imgs[0]) trySample(imgs[0]);
     };
 
+    // Poster: a still of the neutral pose, taken from the file itself, shown until the whole video is in memory.
+    const captureStill = () => {
+      if (still || !fw) return;
+      still = true;
+      try {
+        const w = Math.min(fw, 1920);
+        const h = Math.round((w * fh) / fw);
+        const t = document.createElement('canvas');
+        t.width = w; t.height = h;
+        t.getContext('2d').drawImage(video, 0, 0, w, h);
+        t.toBlob((b) => {
+          if (!b || !alive) return;
+          posterUrl = URL.createObjectURL(b);
+          if (!armed) video.poster = posterUrl;
+        }, 'image/jpeg', 0.92);
+      } catch (err) { /* no poster */ }
+    };
+
     // Keep the gradient aligned to the video's height; keep canvas resolution = displayed size x devicePixelRatio (capped at native).
     const fit = () => {
       const r = media.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
       hero.style.setProperty('--hx-vh', Math.round(r.height) + 'px');
+      if (fw && r.width && !reported) {
+        reported = true;
+        const dev = Math.round(r.width * dpr);
+        console.info('[hero] native ' + fw + 'x' + fh + ' | shown ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' CSS px x DPR ' + dpr + ' = ' + dev + ' device px wide' + (dev > fw ? ' (UPSCALED ' + (dev / fw).toFixed(2) + 'x on this screen: use a larger source for sharper results)' : ' (not upscaled)'));
+      }
       if (MODE === 'frames' && c && fw && r.width) {
-        const w = Math.min(Math.round(r.width * (window.devicePixelRatio || 1)), fw);
+        const w = Math.min(Math.round(r.width * dpr), fw);
         const h = Math.max(1, Math.round((w * r.height) / r.width));
         if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
         dirty = true;
@@ -189,28 +216,56 @@ export default function CursorHero() {
       if (a > 0.001 && j !== i) { ctx.globalAlpha = a; ctx.drawImage(imgs[j], dx, dy, dw, dh); ctx.globalAlpha = 1; }
     };
 
+    const arm = () => {
+      if (!alive || armed) return;
+      armed = true; dirty = true;
+      hero.setAttribute('data-live', '');
+    };
+
     if (MODE === 'video' && video) {
       video.muted = true;
       video.pause();
       const init = () => {
+        if (!alive || ready) return;
+        dur = video.duration || 0;
+        fw = video.videoWidth; fh = video.videoHeight;
+        if (!fw || !fh || !dur) return;
+        hero.style.setProperty('--hx-nw', fw + 'px');
+        hero.style.setProperty('--hx-r', (fw / fh).toFixed(5));
+        ready = true;
+        fit();
+        video.currentTime = dur / 2; // neutral pose; the poster and the colour sample come from this frame
+      };
+      const onSeeked = () => {
         if (!alive) return;
-        if (!ready) {
-          dur = video.duration || 0;
-          fw = video.videoWidth; fh = video.videoHeight;
-          if (!fw || !fh || !dur) return;
-          hero.style.setProperty('--hx-nw', fw + 'px');
-          hero.style.setProperty('--hx-r', (fw / fh).toFixed(5));
-          console.info('[hero] video ' + fw + 'x' + fh + ', ' + dur.toFixed(2) + 's');
-          ready = true; dirty = true;
-          fit();
-        }
         sampleNow();
+        if (sampled && !still && !armed) captureStill();
       };
       video.addEventListener('loadedmetadata', init);
       video.addEventListener('loadeddata', init);
-      video.addEventListener('canplay', init);
-      video.addEventListener('seeked', sampleNow);
-      if (video.readyState >= 2) init();
+      video.addEventListener('seeked', onSeeked);
+      if (video.readyState >= 1) init();
+
+      // Download the WHOLE file into memory, then play it from there, so every seek is instant and never waits on the network.
+      fetch(VIDEO)
+        .then((r) => { if (!r.ok) throw new Error('video ' + r.status); return r.blob(); })
+        .then((b) => {
+          if (!alive) return;
+          blobUrl = URL.createObjectURL(b);
+          const onLoaded = () => {
+            video.removeEventListener('loadeddata', onLoaded);
+            if (!alive) return;
+            video.currentTime = dur ? dur / 2 : 0;
+            arm();
+          };
+          video.addEventListener('loadeddata', onLoaded);
+          video.src = blobUrl;
+          video.load();
+        })
+        .catch(() => {
+          // could not fetch (e.g. offline): arm once the browser reports it can play through
+          video.addEventListener('canplaythrough', arm, { once: true });
+        });
     } else if (MODE === 'frames') {
       Promise.all(FRAMES.map((u) => new Promise((res) => {
         const im = new Image();
@@ -231,6 +286,7 @@ export default function CursorHero() {
       });
     }
 
+    // The one and only animation loop.
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (ready && !sampled && tries++ < 240) sampleNow();
@@ -241,19 +297,22 @@ export default function CursorHero() {
       if (Math.abs(ty - cy) < 0.0005) cy = ty;
       if (cx !== px || cy !== py) {
         dirty = true;
-        hero.style.setProperty('--lx', cx.toFixed(4));
-        hero.style.setProperty('--ly', cy.toFixed(4));
+        // only the SVG fallback reads --lx/--ly; writing them every frame would restyle the whole hero for nothing
+        if (MODE === 'svg') {
+          hero.style.setProperty('--lx', cx.toFixed(4));
+          hero.style.setProperty('--ly', cy.toFixed(4));
+        }
       }
-      if (MODE === 'svg' || !ready || !visible || !dirty) return;
+      if (MODE === 'svg' || !ready || !armed || !visible || !dirty) return;
       const p = ((FLIP ? -cx : cx) + 1) / 2;
       if (MODE === 'video') {
-        // Never start a new seek while one is running.
+        // Ease currentTime toward the cursor position; never start a new seek while one is running.
         const t = Math.min(p * dur, dur - 0.001);
-        if (!video.seeking && Math.abs(t - lastSet) > 0.002 && Math.abs(t - video.currentTime) > 0.012) {
+        if (!video.seeking && Math.abs(t - lastSet) > 0.002 && Math.abs(t - video.currentTime) > 0.008) {
           lastSet = t;
           video.currentTime = t;
         }
-        if (cx === tx && !video.seeking) dirty = false;
+        if (cx === tx && cy === ty && !video.seeking && Math.abs(t - video.currentTime) <= 0.04) dirty = false;
       } else {
         drawFrame(p);
         dirty = false;
@@ -272,6 +331,8 @@ export default function CursorHero() {
       media.removeEventListener('pointermove', move);
       media.removeEventListener('pointerup', up);
       media.removeEventListener('pointercancel', up);
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      if (posterUrl) URL.revokeObjectURL(posterUrl);
     };
   }, []);
 
