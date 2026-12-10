@@ -3,8 +3,9 @@ import './herochar.css';
 import Sticker from './Stickers.jsx';
 
 // Character assets live in src/assets/hero/ (see the README there).
-//  1) frame-00.webp ... frame-NN.webp : ordered LEFT -> RIGHT   (preferred)
-//  2) look.mp4 / look.webm            : a clip whose timeline sweeps LEFT -> RIGHT, scrubbed by the cursor
+//  1) frame-00.webp ... frame-NN.webp : ordered LEFT -> RIGHT
+//  2) look.mp4 / look.webm            : sweep LEFT -> RIGHT. It is decoded ONCE into in-memory frames on load,
+//                                       so scrubbing never seeks the video (no stutter).
 //  3) nothing                         : built-in SVG character
 const frameFiles = import.meta.glob('./assets/hero/*.{png,webp,jpg,jpeg}', { eager: true, query: '?url', import: 'default' });
 const videoFiles = import.meta.glob('./assets/hero/*.{mp4,webm}', { eager: true, query: '?url', import: 'default' });
@@ -14,15 +15,23 @@ const FRAMES = Object.entries(frameFiles)
 const VIDEO = Object.values(videoFiles)[0] || null;
 const MODE = FRAMES.length ? 'frames' : VIDEO ? 'video' : 'svg';
 
-const DEAD = 0.08; // dead zone around the hero centre (fraction of half-size)
-const EASE = 0.09; // smoothing: lower = floatier
-const MAX_W = 1600; // canvas width cap
+const DEAD = 0.08;
+const EASE = 0.1;
+const CAP = MODE === 'video' ? 900 : 1600; // canvas width cap (video frames are kept in RAM, so smaller)
 
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 const deadzone = (v) => {
   const a = Math.abs(v);
   return a < DEAD ? 0 : Math.sign(v) * Math.min(1, (a - DEAD) / (1 - DEAD));
 };
+
+const seek = (v, t) => new Promise((res) => {
+  let done = false;
+  const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', fin); res(); };
+  v.addEventListener('seeked', fin);
+  setTimeout(fin, 2000);
+  v.currentTime = Math.min(Math.max(0, t), Math.max(0, v.duration - 0.001));
+});
 
 function CharacterSVG() {
   return (
@@ -101,7 +110,7 @@ export default function CursorHero() {
     io.observe(hero);
 
     const size = (w, h) => {
-      const k = Math.min(1, MAX_W / w);
+      const k = Math.min(1, CAP / w);
       c.width = Math.round(w * k);
       c.height = Math.round(h * k);
       setRatio(w / h);
@@ -109,25 +118,19 @@ export default function CursorHero() {
 
     const draw = (p, y) => {
       const W = c.width, H = c.height;
-      // slight overscan so the subtle vertical shift never exposes an edge
       const ox = -W * 0.015, oy = -H * 0.015 + y * H * 0.012, dw = W * 1.03, dh = H * 1.03;
+      const n = imgs.length;
+      const f = p * (n - 1);
+      const i = Math.floor(f);
+      const j = Math.min(n - 1, i + 1);
+      const a = f - i;
       ctx.clearRect(0, 0, W, H);
-      if (MODE === 'frames') {
-        const n = imgs.length;
-        const f = p * (n - 1);
-        const i = Math.floor(f);
-        const j = Math.min(n - 1, i + 1);
-        const a = f - i;
-        ctx.globalAlpha = 1;
-        ctx.drawImage(imgs[i], ox, oy, dw, dh);
-        if (a > 0.001 && j !== i) { ctx.globalAlpha = a; ctx.drawImage(imgs[j], ox, oy, dw, dh); ctx.globalAlpha = 1; }
-      } else {
-        ctx.drawImage(video, ox, oy, dw, dh);
-      }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(imgs[i], ox, oy, dw, dh);
+      if (a > 0.001 && j !== i) { ctx.globalAlpha = a; ctx.drawImage(imgs[j], ox, oy, dw, dh); ctx.globalAlpha = 1; }
     };
 
     if (MODE === 'frames') {
-      if (FRAMES.length < 2) console.warn('[hero] only one frame found: add frame-00..frame-NN for direction changes');
       Promise.all(FRAMES.map((u) => new Promise((res) => {
         const im = new Image();
         im.decoding = 'async';
@@ -142,13 +145,30 @@ export default function CursorHero() {
         ready = true; dirty = true;
       });
     } else if (MODE === 'video' && video) {
+      // Decode the clip once into in-memory frames; after that nothing seeks the video.
       video.muted = true;
       video.pause();
-      video.addEventListener('loadedmetadata', () => {
+      const bake = async () => {
         size(video.videoWidth, video.videoHeight);
-        video.currentTime = video.duration / 2;
-      });
-      video.addEventListener('seeked', () => { ready = true; dirty = true; });
+        const d = video.duration;
+        await seek(video, d / 2);
+        if (!alive) return;
+        ctx.drawImage(video, 0, 0, c.width, c.height); // placeholder still while baking
+        const n = Math.max(24, Math.min(48, Math.round(d * 20)));
+        const list = [];
+        for (let i = 0; i < n && alive; i++) {
+          await seek(video, (i / (n - 1)) * d);
+          const oc = document.createElement('canvas');
+          oc.width = c.width;
+          oc.height = c.height;
+          oc.getContext('2d').drawImage(video, 0, 0, oc.width, oc.height);
+          list.push(oc);
+        }
+        if (!alive) return;
+        imgs = list;
+        ready = true; dirty = true;
+      };
+      video.addEventListener('loadedmetadata', bake, { once: true });
       video.load();
     }
 
@@ -164,13 +184,9 @@ export default function CursorHero() {
         hero.style.setProperty('--lx', cx.toFixed(4));
         hero.style.setProperty('--ly', cy.toFixed(4));
       }
-      if (MODE === 'svg' || !ready || !visible) return;
-      const p = (cx + 1) / 2;
-      if (MODE === 'video') {
-        const t = p * video.duration;
-        if (!video.seeking && Math.abs(video.currentTime - t) > 0.012) video.currentTime = t;
-      }
-      if (dirty && (MODE === 'frames' || video.readyState >= 2)) { draw(p, cy); dirty = false; }
+      if (MODE === 'svg' || !ready || !visible || !dirty) return;
+      draw((cx + 1) / 2, cy);
+      dirty = false;
     };
     raf = requestAnimationFrame(loop);
 
