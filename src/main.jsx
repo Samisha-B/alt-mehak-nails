@@ -11,6 +11,7 @@ import './shop.css';
 import './y2k.css';
 import './brand.css';
 import './y2k2.css';
+import './nav.css';
 
 createRoot(document.getElementById('root')).render(
   <>
