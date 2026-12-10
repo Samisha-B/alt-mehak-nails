@@ -202,16 +202,16 @@ export default function CursorHero() {
   }, []);
 
   return (
-    <section className='hero yx-hero' id='hero' ref={stage} style={{ '--lx': 0, '--ly': 0 }}>
-      <div className='yx-hero-copy'>
-        <p className='yx-hello'>heLLooOOOoooooo</p>
-        <h1 aria-label='WASSUP WASSUP WASSUP!!!'>
-          <span className='yx-l l1' data-t='WASSUP' aria-hidden='true'>WASSUP</span>
-          <span className='yx-l l2' data-t='WASSUP' aria-hidden='true'>WASSUP</span>
-          <span className='yx-l l3' data-t='WASSUP!!!' aria-hidden='true'>WASSUP!!!</span>
+    <section className='hx-hero' id='hero' ref={stage} style={{ '--lx': 0, '--ly': 0 }}>
+      <div className='hx-copy'>
+        <p className='hx-hello'>heLLooOOOoooooo</p>
+        <h1 className='hx-title' aria-label='WASSUP WASSUP WASSUP!!!'>
+          <span className='hx-l hx-l1' data-t='WASSUP' aria-hidden='true'>WASSUP</span>
+          <span className='hx-l hx-l2' data-t='WASSUP' aria-hidden='true'>WASSUP</span>
+          <span className='hx-l hx-l3' data-t='WASSUP!!!' aria-hidden='true'>WASSUP!!!</span>
         </h1>
-        <p className='tag'>the internet's favourite nail addiction.</p>
-        <div className='cta-row'>
+        <p className='hx-tag'>the internet's favourite nail addiction.</p>
+        <div className='hx-cta'>
           <a className='btn pink big-btn' href='#collections'>Shop the press-ons</a>
           <a className='btn big-btn' href='#size'>Find your size</a>
         </div>
@@ -220,15 +220,16 @@ export default function CursorHero() {
           <span className='chip'>vol. 01</span>
         </div>
       </div>
-      <div className='yx-char' data-mode={MODE} data-wide={ratio && ratio > 1.15 ? 'true' : undefined} style={ratio ? { '--ar': ratio } : undefined} aria-hidden='true'>
-        {MODE === 'svg' ? <CharacterSVG /> : <canvas ref={canvas} className='yx-canvas' width='16' height='9' />}
-        {MODE === 'video' && <video ref={vid} className='yx-vid-src' src={VIDEO} muted playsInline preload='auto' tabIndex={-1} />}
+
+      <div className='hx-stage' data-mode={MODE} data-wide={ratio && ratio > 1.15 ? 'true' : undefined} aria-hidden='true'>
+        {MODE === 'svg' ? <CharacterSVG /> : <canvas ref={canvas} className='hx-canvas' width='16' height='9' />}
+        {MODE === 'video' && <video ref={vid} className='hx-vidsrc' src={VIDEO} muted playsInline preload='auto' tabIndex={-1} />}
+        <Sticker kind='star' className='hx1' r={-12} w={48} />
+        <Sticker kind='sparkle' className='hx2' r={8} w={40} delay={.9} />
+        <Sticker kind='cd' className='hx3' r={14} w={64} delay={.5} />
+        <Sticker kind='digicam' className='hx4' r={-8} w={92} delay={1.1} />
+        <Sticker kind='heart' className='hx5' r={10} w={42} delay={.3} />
       </div>
-      <Sticker kind='star' className='hs1' r={-12} w={74} />
-      <Sticker kind='butterfly' className='hs2' r={14} w={92} delay={.6} />
-      <Sticker kind='digicam' className='hs3' r={-8} w={96} delay={1.1} />
-      <Sticker kind='heart' className='hs4' r={10} w={58} delay={.3} />
-      <Sticker kind='sparkle' className='hs5' r={0} w={46} delay={.9} />
     </section>
   );
 }
