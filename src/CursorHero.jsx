@@ -89,11 +89,11 @@ export default function CursorHero() {
     const fine = window.matchMedia('(pointer: fine)').matches;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    let alive = true, ready = false, dirty = true, visible = true;
+    let alive = true, ready = false, dirty = true, visible = true, sampled = false;
     let imgs = [];
     const video = vid.current;
     const c = canvas.current;
-    const ctx = c ? c.getContext('2d') : null;
+    const ctx = c ? c.getContext('2d', { willReadFrequently: true }) : null;
 
     // cursor position RELATIVE TO THE HERO, with a dead zone around its centre
     const onMove = (e) => {
@@ -118,6 +118,29 @@ export default function CursorHero() {
       setRatio(w / h);
     };
 
+    // Read the video's own backdrop colour (left edge strip: top / middle / bottom) and paint the hero with it,
+    // so the video and the hero background are the same colour and no rectangle is visible.
+    const sample = () => {
+      try {
+        const W = c.width, H = c.height;
+        const w = Math.max(2, Math.round(W * 0.05));
+        const h = Math.max(2, Math.round(H * 0.05));
+        const avg = (y) => {
+          const d = ctx.getImageData(0, y, w, h).data;
+          const n = d.length / 4;
+          let r = 0, g = 0, b = 0;
+          for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+          return 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')';
+        };
+        hero.style.setProperty('--hx-t', avg(0));
+        hero.style.setProperty('--hx-m', avg(Math.round(H / 2 - h / 2)));
+        hero.style.setProperty('--hx-b', avg(H - h));
+        sampled = true;
+      } catch (err) {
+        sampled = true;
+      }
+    };
+
     const draw = (p, y) => {
       const W = c.width, H = c.height;
       const ox = -W * 0.015, oy = -H * 0.015 + y * H * 0.012, dw = W * 1.03, dh = H * 1.03;
@@ -130,6 +153,7 @@ export default function CursorHero() {
       ctx.globalAlpha = 1;
       ctx.drawImage(imgs[i], ox, oy, dw, dh);
       if (a > 0.001 && j !== i) { ctx.globalAlpha = a; ctx.drawImage(imgs[j], ox, oy, dw, dh); ctx.globalAlpha = 1; }
+      if (!sampled) sample();
     };
 
     if (MODE === 'frames') {
@@ -156,6 +180,7 @@ export default function CursorHero() {
         await seek(video, d / 2);
         if (!alive) return;
         ctx.drawImage(video, 0, 0, c.width, c.height); // placeholder still while baking
+        sample();
         const n = Math.max(24, Math.min(48, Math.round(d * 20)));
         const list = [];
         for (let i = 0; i < n && alive; i++) {
