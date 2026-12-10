@@ -4,7 +4,8 @@ import CollectionPage from './CollectionPage.jsx';
 import ShopAll from './ShopAll.jsx';
 import QuickView from './QuickView.jsx';
 import Cursor from './Cursor.jsx';
-import { Deco } from './Y2K.jsx';
+import Ribbon from './Ribbon.jsx';
+import Sticker from './Stickers.jsx';
 import { useFx } from './fx.js';
 import { useHash, parseRoute } from './route.js';
 import { SOCIALS, CONTACT_EMAIL, POLICIES } from './site.js';
@@ -40,6 +41,23 @@ export default function App() {
     }
   }, [hash]);
 
+  // click sparkles
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const glyphs = ['✦', '♥', '★', '✿'];
+    const onClick = (e) => {
+      const s = document.createElement('span');
+      s.className = 'yx-spark';
+      s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 800);
+    };
+    window.addEventListener('click', onClick);
+    return () => window.removeEventListener('click', onClick);
+  }, []);
+
   const closeQuick = useCallback(() => setQuick(null), []);
   const add = (product, size) => {
     setCart((c) => [...c, { product, size }]);
@@ -51,48 +69,48 @@ export default function App() {
   return (
     <>
       <Cursor />
-      <header className="nav">
-        <a href="#/" className={`logo ${LOGO ? 'has-img' : ''}`} aria-label="ALT NAILS home">
-          {LOGO ? <img src={LOGO} alt="ALT NAILS" /> : 'ALT NAILS®'}
+      <header className='nav'>
+        <a href='#/' className={'logo ' + (LOGO ? 'has-img' : '')} aria-label='ALT NAILS home'>
+          {LOGO ? <img src={LOGO} alt='ALT NAILS' /> : 'ALT NAILS®'}
         </a>
-        <nav aria-label="Main">
-          <ul className={`links ${menu ? 'open' : ''}`}>
+        <nav aria-label='Main'>
+          <ul className={'links ' + (menu ? 'open' : '')}>
             {LINKS.map(([label, href]) => (
               <li key={href}><a href={href} onClick={() => setMenu(false)}>{label}</a></li>
             ))}
           </ul>
         </nav>
-        <div className="nav-right">
-          <button className="cart-btn" onClick={() => setCartOpen(!cartOpen)} aria-expanded={cartOpen}>
-            cart <b key={cart.length} className="pop">{cart.length}</b>
+        <div className='nav-right'>
+          <button className='cart-btn' onClick={() => setCartOpen(!cartOpen)} aria-expanded={cartOpen}>
+            cart <b key={cart.length} className='pop'>{cart.length}</b>
           </button>
-          <button className="burger" onClick={() => setMenu(!menu)} aria-label="Toggle menu" aria-expanded={menu}>
+          <button className='burger' onClick={() => setMenu(!menu)} aria-label='Toggle menu' aria-expanded={menu}>
             <span /><span /><span />
           </button>
         </div>
         {cartOpen && (
-          <div className="cart-panel" role="dialog" aria-label="Cart">
-            <p className="micro">your cart</p>
+          <div className='cart-panel' role='dialog' aria-label='Cart'>
+            <p className='micro'>your cart</p>
             {cart.length === 0 ? (
-              <p className="cart-empty">Nothing here yet, excuze moi.</p>
+              <p className='cart-empty'>Nothing here yet, excuze moi.</p>
             ) : (
               <ul>
                 {cart.map((it, i) => (
                   <li key={i}>
                     <span>{it.product.name} <small>({it.size})</small></span>
                     <span>₹{it.product.price}</span>
-                    <button onClick={() => remove(i)} aria-label={`Remove ${it.product.name}`}>×</button>
+                    <button onClick={() => remove(i)} aria-label={'Remove ' + it.product.name}>×</button>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="cart-total"><span>Total</span><b>₹{total}</b></p>
-            <button className="btn" disabled>Checkout coming soon</button>
+            <p className='cart-total'><span>Total</span><b>₹{total}</b></p>
+            <button className='btn' disabled>Checkout coming soon</button>
           </div>
         )}
       </header>
 
-      <main id="top">
+      <main id='top'>
         {route.page === 'collection' ? (
           <CollectionPage slug={route.slug} onQuick={setQuick} />
         ) : route.page === 'shop' ? (
@@ -104,49 +122,59 @@ export default function App() {
 
       {quick && <QuickView p={quick} onClose={closeQuick} onAdd={add} />}
 
-      <footer className="footer">
-        <Deco kind="digicam" className="f1 w-l" r="8deg" depth={18} />
-        <Deco kind="cd" className="f2 w-m" r="-12deg" depth={12} />
-        <Deco kind="heart" className="f3 w-s" r="-8deg" depth={10} />
-        <Deco kind="cursor" className="f4 w-s" r="-6deg" depth={16} />
-        <p className="micro">/ you've reached the bottom of the internet</p>
-        <h2 className="foot-h">EXCUZE MOI.<br /><span className="pinkline">YOU'RE STILL HERE?</span></h2>
-        <div className="foot-grid">
-          <form onSubmit={(e) => { e.preventDefault(); setSubbed(true); }} className="news">
-            <label htmlFor="nl" className="micro">join the newsletter</label>
-            {subbed ? (
-              <p className="glass-dark thanks">Thanks! You're on the list.</p>
-            ) : (
+      <footer className='footer yx-foot'>
+        <Ribbon tone='pink' rot={-2} speed={30} size='md' items={['EXCUZE MOI', 'YOU ARE STILL HERE', 'GO SHOP SOMETHING']} />
+        <div className='yx-foot-in'>
+          <Sticker kind='digicam' className='fs1' r={8} w={96} />
+          <Sticker kind='cd' className='fs2' r={-12} w={80} delay={.5} />
+          <Sticker kind='heart' className='fs3' r={-8} w={60} delay={.9} />
+          <Sticker kind='butterfly' className='fs4' r={12} w={90} delay={.2} />
+          <p className='micro'>/ you've reached the bottom of the internet</p>
+          <h2 className='foot-h yx-foot-h'>
+            <span className='a'>EXCUZE MOI.</span>
+            <span className='b pinkline'>YOU'RE STILL HERE?</span>
+          </h2>
+          <div className='yx-foot-win window'>
+            <div className='titlebar'>goodbye.exe</div>
+            <div className='foot-grid'>
+              <form onSubmit={(e) => { e.preventDefault(); setSubbed(true); }} className='news'>
+                <label htmlFor='nl' className='micro'>join the newsletter</label>
+                {subbed ? (
+                  <p className='thanks'>Thanks! You're on the list.</p>
+                ) : (
+                  <div>
+                    <input id='nl' type='email' required placeholder='your@email.com' />
+                    <button className='btn pink'>Join</button>
+                  </div>
+                )}
+              </form>
               <div>
-                <input id="nl" type="email" required placeholder="your@email.com" />
-                <button className="btn pink">Join</button>
+                <p className='micro'>explore</p>
+                <ul>
+                  <li><a href='#/shop'>All sets</a></li>
+                  {LINKS.map(([l, h]) => <li key={h}><a href={h}>{l}</a></li>)}
+                </ul>
               </div>
-            )}
-          </form>
-          <div>
-            <p className="micro">explore</p>
-            <ul>
-              <li><a href="#/shop">All sets</a></li>
-              {LINKS.map(([l, h]) => <li key={h}><a href={h}>{l}</a></li>)}
-            </ul>
+              {SOCIALS.length > 0 && (
+                <div>
+                  <p className='micro'>follow</p>
+                  <ul>{SOCIALS.map((s) => <li key={s.label}><a href={s.href} target='_blank' rel='noopener noreferrer'>{s.label}</a></li>)}</ul>
+                </div>
+              )}
+              {(CONTACT_EMAIL || POLICIES.length > 0) && (
+                <div>
+                  <p className='micro'>help</p>
+                  <ul>
+                    {CONTACT_EMAIL && <li><a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a></li>}
+                    {POLICIES.map((p) => <li key={p.label}><a href={p.href}>{p.label}</a></li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
-          {SOCIALS.length > 0 && (
-            <div>
-              <p className="micro">follow</p>
-              <ul>{SOCIALS.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul>
-            </div>
-          )}
-          {(CONTACT_EMAIL || POLICIES.length > 0) && (
-            <div>
-              <p className="micro">help</p>
-              <ul>
-                {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
-                {POLICIES.map((p) => <li key={p.label}><a href={p.href}>{p.label}</a></li>)}
-              </ul>
-            </div>
-          )}
+          <a className='btn yx-totop' href='#top'>↑ take me back up</a>
+          <p className='fine'>© ALT NAILS®. Fan-made concept inspired by Alt Mehak's public-facing aesthetic. Not an official store and not endorsed by her.</p>
         </div>
-        <p className="fine">© ALT NAILS®. Fan-made concept inspired by Alt Mehak's public-facing aesthetic. Not an official store and not endorsed by her.</p>
       </footer>
     </>
   );
