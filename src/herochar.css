@@ -1,22 +1,23 @@
 /* HERO ONLY.
-   Grid: [gutter] [copy] [stage ........ bleeds to the right edge]. The stage is full hero height and the video
-   fills it (object-fit: cover), so the video IS the hero's right-hand background.
-   The hero's own colour is sampled from the video's backdrop (see CursorHero.jsx: --hx-t / --hx-m / --hx-b),
-   so there is no visible video rectangle and no extra white glow. */
+   Desktop: the hero is exactly one screen tall (100svh - nav). The video keeps its NATIVE ratio, is never scaled or
+   cropped, and is anchored to the top-right: width = min(100%, native width, hero height x ratio).
+   Any leftover space is filled with the video's own backdrop colour (sampled in CursorHero.jsx into --hx-t/m/b),
+   and the video's left edge (and bottom, when there is a gap) is feathered with a mask, so no seam shows.
+   Mobile (< 900px): text first, then the video below, cropped toward the right. */
 
 .hx-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;
-  grid-template-columns:minmax(var(--gutter,1.25rem),1fr) repeat(2,minmax(0,calc(var(--maxw,1200px) / 2))) minmax(var(--gutter,1.25rem),1fr);
+  grid-template-columns:minmax(var(--gutter,1.25rem),1fr) minmax(0,600px) minmax(0,600px) minmax(var(--gutter,1.25rem),1fr);
   grid-template-rows:1fr;
-  min-height:min(calc(100svh - var(--nav-h,64px)),840px);
+  height:calc(100svh - var(--nav-h,64px));min-height:540px;
   background:
     radial-gradient(circle at 1px 1px,rgba(255,255,255,.28) 1.2px,transparent 1.7px) 0 0/18px 18px,
-    linear-gradient(to bottom,var(--hx-t,#62E6DF),var(--hx-m,#6fe7e1) 50%,var(--hx-b,#8ae9ea))}
+    linear-gradient(to bottom,var(--hx-t,#62E6DF) 0,var(--hx-m,#6fe7e1) calc(var(--hx-vh,60%) / 2),var(--hx-b,#8ae9ea) var(--hx-vh,100%),var(--hx-b,#8ae9ea) 100%)}
 
-/* left: copy */
-.hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;min-width:0;padding-block:clamp(2rem,5vw,4rem);padding-right:clamp(.5rem,2vw,2rem)}
-.hx-hello{display:inline-block;margin:0 0 .5rem;font-family:'Caveat','Comic Sans MS',cursive;font-size:clamp(1.6rem,2.4vw,2.2rem);line-height:1;color:#ff2e93;rotate:-3deg}
+/* left: copy, vertically centred, above the video */
+.hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;min-width:0;padding-block:1.5rem;padding-right:clamp(.5rem,2vw,2rem)}
+.hx-hello{display:inline-block;margin:0 0 .4rem;font-family:'Caveat','Comic Sans MS',cursive;font-size:clamp(1.5rem,2.4vw,2.2rem);line-height:1;color:#ff2e93;rotate:-3deg}
 .hx-title{margin:0;display:grid;justify-items:start;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.84}
-.hx-l{position:relative;isolation:isolate;display:block;max-width:100%;white-space:nowrap;font-size:clamp(3.2rem,8.2vw,8rem);paint-order:stroke fill;-webkit-text-stroke:3px #111;text-shadow:none}
+.hx-l{position:relative;isolation:isolate;display:block;max-width:100%;white-space:nowrap;font-size:clamp(3rem,min(8.2vw,10.5svh),8rem);paint-order:stroke fill;-webkit-text-stroke:3px #111;text-shadow:none}
 .hx-l::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:0}
 .hx-l1{color:#ff2e93;rotate:-3deg;z-index:1}
 .hx-l1::before{color:#111;translate:.05em .05em}
@@ -24,44 +25,52 @@
 .hx-l2::before{color:#ff2e93;translate:-.05em .05em}
 .hx-l3{color:#111;-webkit-text-stroke:0;rotate:-1.5deg;z-index:3;margin:-.06em 0 0 clamp(0rem,1.5vw,1.2rem)}
 .hx-l3::before{color:#fff;translate:.04em .05em}
-.hx-tag{margin:1.5rem 0 1.5rem;max-width:26rem;font-size:clamp(1.05rem,1.6vw,1.3rem);font-weight:500}
+.hx-tag{margin:1.2rem 0 1.2rem;max-width:26rem;font-size:clamp(1rem,1.5vw,1.3rem);font-weight:500}
 .hx-cta{display:flex;flex-wrap:wrap;gap:1rem}
 .hx-cta .btn{min-width:11rem}
-.hx-hero .hero-labels{margin-top:1.5rem}
+.hx-hero .hero-labels{margin-top:1.2rem}
 
-/* right: video stage, full height, flush with the right edge of the page */
-.hx-stage{grid-column:3 / 5;grid-row:1;position:relative;z-index:1;align-self:stretch;min-height:0}
-.hx-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:88% 30%;pointer-events:none;user-select:none}
-/* only the left edge is feathered (into the matching backdrop); top, right and bottom are flush with the hero */
-.hx-stage[data-wide] .hx-canvas{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 20%);mask-image:linear-gradient(to right,transparent 0,#000 20%)}
-.hx-stage:not([data-wide]) .hx-canvas{object-position:50% 100%}
-.hx-stage .yx-svg{position:absolute;right:8%;bottom:0;height:90%;width:auto;aspect-ratio:400/520;max-height:none;pointer-events:none}
-.hx-vidsrc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* right: media box at the video's native ratio, anchored top-right (never centred, never cropped on desktop) */
+.hx-media{position:absolute;top:0;right:0;z-index:1;
+  width:min(100%,var(--hx-nw,9999px),calc((100svh - var(--nav-h,64px)) * var(--hx-r,1.7778)));
+  aspect-ratio:var(--hx-r,1.7778)}
+.hx-fx{position:absolute;inset:0;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%);mask-image:linear-gradient(to right,transparent 0,#000 18%)}
+.hx-hero[data-gap] .hx-fx{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%),linear-gradient(to top,transparent 0,#000 12%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 18%),linear-gradient(to top,transparent 0,#000 12%);
+  mask-composite:intersect}
+.hx-video,.hx-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.hx-fx .yx-svg{position:absolute;right:6%;bottom:0;height:96%;width:auto;aspect-ratio:400/520;max-height:none;pointer-events:none}
 
-/* stickers: original Y2K.jsx objects, kept to the gap beside the heading and the outer edge, away from the face */
-.hx-stage .yx-sticker{z-index:4}
-.hx-stage .hx1{top:14%;left:2%;width:clamp(34px,3.2vw,54px)}
-.hx-stage .hx2{top:9%;right:7%;width:clamp(28px,2.6vw,44px)}
-.hx-stage .hx3{top:40%;left:-1%;width:clamp(44px,4.4vw,70px)}
-.hx-stage .hx4{bottom:10%;left:3%;width:clamp(66px,6.4vw,100px)}
-.hx-stage .hx5{top:56%;right:4%;width:clamp(30px,2.8vw,46px)}
+/* stickers: original Y2K.jsx objects; positions are % of the video frame, in the empty backdrop beside her and at her outer edge */
+.hx-media .yx-sticker{z-index:4}
+.hx-media .hx1{top:14%;left:43%;width:clamp(30px,2.8vw,50px)}
+.hx-media .hx2{top:5%;left:52%;width:clamp(40px,3.8vw,64px)}
+.hx-media .hx3{top:8%;left:92%;width:clamp(26px,2.4vw,42px)}
+.hx-media .hx4{top:78%;left:46%;width:clamp(60px,5.6vw,92px)}
+.hx-media .hx5{top:52%;left:94%;width:clamp(28px,2.6vw,44px)}
 
 /* SVG fallback character reacts to the cursor too */
 .hx-hero .yx-head{transform:translate(calc(var(--lx) * 16px),calc(var(--ly,0) * 7px)) rotate(calc(var(--lx) * 5deg));transform-origin:200px 330px}
 .hx-hero .yx-pupils{transform:translate(calc(var(--lx) * 7px),calc(var(--ly,0) * 4px))}
 
-/* tablet and mobile: copy first, then the video as a full-width band; not a shrunken desktop */
-@media (max-width:900px){
-  .hx-hero{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:0}
-  .hx-copy{grid-column:1;grid-row:1;padding:clamp(1.5rem,6vw,2.5rem) var(--gutter,1.25rem) 1rem}
-  .hx-l{font-size:clamp(3.2rem,15vw,6.5rem)}
+/* mobile / small tablet: stack. Heading and buttons first, then the video, cropped toward the right. */
+@media (max-width:899px){
+  .hx-hero{display:flex;flex-direction:column;height:auto;min-height:0;
+    background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.28) 1.2px,transparent 1.7px) 0 0/18px 18px,linear-gradient(to bottom,var(--hx-t,#62E6DF),var(--hx-m,#6fe7e1))}
+  .hx-copy{padding:clamp(1.5rem,6vw,2.5rem) var(--gutter,1.25rem) 1rem}
+  .hx-l{font-size:clamp(3rem,15vw,6.5rem)}
   .hx-l2{margin-left:clamp(.5rem,6vw,2.5rem)}
-  .hx-stage{grid-column:1;grid-row:2;aspect-ratio:1/1;max-height:520px;width:100%}
-  .hx-stage .hx3{display:none}
-  .hx-stage .hx1{top:8%;left:4%}
-  .hx-stage .hx4{bottom:8%;left:4%}
+  .hx-media{position:relative;width:100%;aspect-ratio:4/5;max-height:72svh;touch-action:pan-y}
+  .hx-fx,.hx-hero[data-gap] .hx-fx{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8%);mask-image:linear-gradient(to bottom,transparent 0,#000 8%);-webkit-mask-composite:source-over;mask-composite:add}
+  .hx-video{object-fit:cover;object-position:right center}
+  .hx-media .hx1{top:10%;left:6%}
+  .hx-media .hx2{display:none}
+  .hx-media .hx3{top:6%;left:auto;right:6%}
+  .hx-media .hx4{top:auto;bottom:6%;left:5%}
+  .hx-media .hx5{top:50%;left:auto;right:4%}
 }
-@media (max-width:420px){
-  .hx-cta .btn{flex:1 1 100%}
-}
-@media (prefers-reduced-motion:reduce){.hx-stage .yx-sticker{animation:none}}
+@media (max-width:420px){.hx-cta .btn{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.hx-media .yx-sticker{animation:none}}
