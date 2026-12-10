@@ -4,9 +4,11 @@ import Sticker from './Stickers.jsx';
 
 // Character assets live in src/assets/hero/ (see the README there).
 //  1) frame-00.webp ... frame-NN.webp : ordered LEFT -> RIGHT
-//  2) look.mp4 / look.webm            : sweep LEFT -> RIGHT. It is decoded ONCE into in-memory frames on load,
-//                                       so scrubbing never seeks the video (no stutter).
+//  2) look.mp4 / look.webm            : decoded ONCE into in-memory frames on load, so scrubbing never seeks the video.
 //  3) nothing                         : built-in SVG character
+// FLIP: set to false if she turns the wrong way for your clip.
+const FLIP = true;
+
 const frameFiles = import.meta.glob('./assets/hero/*.{png,webp,jpg,jpeg}', { eager: true, query: '?url', import: 'default' });
 const videoFiles = import.meta.glob('./assets/hero/*.{mp4,webm}', { eager: true, query: '?url', import: 'default' });
 const FRAMES = Object.entries(frameFiles)
@@ -17,7 +19,7 @@ const MODE = FRAMES.length ? 'frames' : VIDEO ? 'video' : 'svg';
 
 const DEAD = 0.08;
 const EASE = 0.1;
-const CAP = MODE === 'video' ? 900 : 1600; // canvas width cap (video frames are kept in RAM, so smaller)
+const CAP = MODE === 'video' ? 900 : 1600;
 
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 const deadzone = (v) => {
@@ -185,7 +187,7 @@ export default function CursorHero() {
         hero.style.setProperty('--ly', cy.toFixed(4));
       }
       if (MODE === 'svg' || !ready || !visible || !dirty) return;
-      draw((cx + 1) / 2, cy);
+      draw(((FLIP ? -cx : cx) + 1) / 2, cy);
       dirty = false;
     };
     raf = requestAnimationFrame(loop);
