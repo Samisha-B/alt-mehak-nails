@@ -1,6 +1,6 @@
 /* NAV: a floating rounded pill, solid cream, drawn like the buttons: 2px black border and a small solid black offset shadow.
    Cream #FFF8F0 at 92% with a light blur, so it never picks up the aqua or pink behind it, and it looks the same at every scroll position.
-   The logo gets a thin black outline; links are black. Loaded last, so it replaces the dark nav in styles.css and glass.css. */
+   The logo is shown exactly as the original file; links are black. Loaded last, so it replaces the dark nav in styles.css and glass.css. */
 
 main#top:not(:has(.hx-hero)){padding-top:var(--nav-h)}
 
@@ -9,7 +9,7 @@ main#top:not(:has(.hx-hero)){padding-top:var(--nav-h)}
   border:2px solid #111;box-shadow:4px 4px 0 #111;
   color:#111;font-family:'Figtree',var(--body),system-ui,sans-serif}
 .nav .logo{color:#111}
-.nav .logo.has-img img{height:36px;filter:drop-shadow(1.5px 0 0 #111) drop-shadow(-1.5px 0 0 #111) drop-shadow(0 1.5px 0 #111) drop-shadow(0 -1.5px 0 #111)}
+.nav .logo.has-img img{height:36px;filter:none}
 .nav .logo:not(.has-img){background:#111;color:#62E6DF;padding:.15rem .9rem;border-radius:999px}
 .nav .links a{color:#111;font-family:'Figtree',var(--body),system-ui,sans-serif;font-weight:600;font-size:.95rem;border-bottom:2px solid transparent}
 .nav .links a:hover,.nav .links a:focus-visible{color:#ff2e93;border-color:#ff2e93}
