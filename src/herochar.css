@@ -1,23 +1,22 @@
 /* HERO ONLY.
-   Desktop: the hero is exactly one screen tall (100svh - nav). The video keeps its NATIVE ratio, is never scaled or
-   cropped, and is anchored to the top-right: width = min(100%, native width, hero height x ratio).
-   Any leftover space is filled with the video's own backdrop colour (sampled in CursorHero.jsx into --hx-t/m/b),
-   and the video's left edge (and bottom, when there is a gap) is feathered with a mask, so no seam shows.
-   Mobile (< 900px): text first, then the video below, cropped toward the right. */
+   The video keeps its native 16:9 ratio, anchored right: width = min(100%, native width, (100svh - nav) x ratio).
+   The VIDEO'S HEIGHT SETS THE HERO HEIGHT (no fixed height, min-height or bottom spacing), so the hero ends exactly
+   where the character is cut off and the next section starts right after.
+   The hero background is the video's own aqua gradient, rebuilt in CursorHero.jsx from several points down the video's
+   left edge (--hx-bg / --hx-c0 / --hx-c1). On wide screens it simply extends sideways; the video is never enlarged.
+   Only the video's LEFT edge is feathered. There is no dark overlay and no bottom fade. */
 
 .hx-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;
-  grid-template-columns:minmax(var(--gutter,1.25rem),1fr) minmax(0,600px) minmax(0,600px) minmax(var(--gutter,1.25rem),1fr);
-  grid-template-rows:1fr;
-  height:calc(100svh - var(--nav-h,64px));min-height:540px;
-  background:
-    radial-gradient(circle at 1px 1px,rgba(255,255,255,.28) 1.2px,transparent 1.7px) 0 0/18px 18px,
-    linear-gradient(to bottom,var(--hx-t,#62E6DF) 0,var(--hx-m,#6fe7e1) calc(var(--hx-vh,60%) / 2),var(--hx-b,#8ae9ea) var(--hx-vh,100%),var(--hx-b,#8ae9ea) 100%)}
+  grid-template-columns:minmax(var(--gutter,1.25rem),1fr) minmax(0,var(--maxw,1200px)) minmax(var(--gutter,1.25rem),1fr);
+  background-color:var(--hx-c1,#62E6DF);
+  background-image:var(--hx-bg,linear-gradient(to bottom,#c9f6f3 0%,#8fecea 45%,#62E6DF 100%));
+  background-repeat:no-repeat;background-position:left top;background-size:100% var(--hx-vh,100%)}
 
-/* left: copy, vertically centred, above the video */
-.hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;min-width:0;padding-block:1.5rem;padding-right:clamp(.5rem,2vw,2rem)}
-.hx-hello{display:inline-block;margin:0 0 .4rem;font-family:'Caveat','Comic Sans MS',cursive;font-size:clamp(1.5rem,2.4vw,2.2rem);line-height:1;color:#ff2e93;rotate:-3deg}
+/* left: copy, centred vertically in the video's height, aligned with the nav logo (same container column) */
+.hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;justify-self:start;min-width:0;padding-block:clamp(.5rem,2svh,1.5rem)}
+.hx-hello{display:inline-block;margin:0 0 clamp(.1rem,.6svh,.4rem);font-family:'Caveat','Comic Sans MS',cursive;font-size:clamp(1.3rem,min(2.4vw,4svh),2.2rem);line-height:1;color:#ff2e93;rotate:-3deg}
 .hx-title{margin:0;display:grid;justify-items:start;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.84}
-.hx-l{position:relative;isolation:isolate;display:block;max-width:100%;white-space:nowrap;font-size:clamp(3rem,min(8.2vw,10.5svh),8rem);paint-order:stroke fill;-webkit-text-stroke:3px #111;text-shadow:none}
+.hx-l{position:relative;isolation:isolate;display:block;max-width:100%;white-space:nowrap;font-size:clamp(2.6rem,min(8vw,12svh),7.5rem);paint-order:stroke fill;-webkit-text-stroke:3px #111;text-shadow:none}
 .hx-l::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:0}
 .hx-l1{color:#ff2e93;rotate:-3deg;z-index:1}
 .hx-l1::before{color:#111;translate:.05em .05em}
@@ -25,26 +24,22 @@
 .hx-l2::before{color:#ff2e93;translate:-.05em .05em}
 .hx-l3{color:#111;-webkit-text-stroke:0;rotate:-1.5deg;z-index:3;margin:-.06em 0 0 clamp(0rem,1.5vw,1.2rem)}
 .hx-l3::before{color:#fff;translate:.04em .05em}
-.hx-tag{margin:1.2rem 0 1.2rem;max-width:26rem;font-size:clamp(1rem,1.5vw,1.3rem);font-weight:500}
-.hx-cta{display:flex;flex-wrap:wrap;gap:1rem}
+.hx-tag{margin:clamp(.6rem,2.2svh,1.3rem) 0 clamp(.6rem,2.2svh,1.3rem);max-width:26rem;font-size:clamp(.95rem,min(1.5vw,2.6svh),1.3rem);font-weight:600;color:#06303a}
+.hx-cta{display:flex;flex-wrap:wrap;gap:clamp(.6rem,1.6svh,1rem)}
 .hx-cta .btn{min-width:11rem}
-.hx-hero .hero-labels{margin-top:1.2rem}
+.hx-hero .hero-labels{margin-top:clamp(.6rem,2svh,1.3rem)}
+.hx-hero .chip{color:#06303a;background:rgba(255,255,255,.72);border-color:rgba(6,48,58,.45)}
 
-/* right: media box at the video's native ratio, anchored top-right (never centred, never cropped on desktop) */
-.hx-media{position:absolute;top:0;right:0;z-index:1;
+/* right: media box at the video's native ratio, in flow, so it defines the hero height */
+.hx-media{grid-column:1 / -1;grid-row:1;justify-self:end;align-self:start;position:relative;z-index:1;
   width:min(100%,var(--hx-nw,9999px),calc((100svh - var(--nav-h,64px)) * var(--hx-r,1.7778)));
   aspect-ratio:var(--hx-r,1.7778)}
 .hx-fx{position:absolute;inset:0;
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%);mask-image:linear-gradient(to right,transparent 0,#000 18%)}
-.hx-hero[data-gap] .hx-fx{
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%),linear-gradient(to top,transparent 0,#000 12%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent 0,#000 18%),linear-gradient(to top,transparent 0,#000 12%);
-  mask-composite:intersect}
-.hx-video,.hx-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.hx-video,.hx-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;background:transparent;pointer-events:none;user-select:none}
 .hx-fx .yx-svg{position:absolute;right:6%;bottom:0;height:96%;width:auto;aspect-ratio:400/520;max-height:none;pointer-events:none}
 
-/* stickers: original Y2K.jsx objects; positions are % of the video frame, in the empty backdrop beside her and at her outer edge */
+/* stickers: original Y2K.jsx objects; positions are % of the video frame */
 .hx-media .yx-sticker{z-index:4}
 .hx-media .hx1{top:14%;left:43%;width:clamp(30px,2.8vw,50px)}
 .hx-media .hx2{top:5%;left:52%;width:clamp(40px,3.8vw,64px)}
@@ -56,15 +51,15 @@
 .hx-hero .yx-head{transform:translate(calc(var(--lx) * 16px),calc(var(--ly,0) * 7px)) rotate(calc(var(--lx) * 5deg));transform-origin:200px 330px}
 .hx-hero .yx-pupils{transform:translate(calc(var(--lx) * 7px),calc(var(--ly,0) * 4px))}
 
-/* mobile / small tablet: stack. Heading and buttons first, then the video, cropped toward the right. */
+/* mobile / small tablet: stacked. Heading and buttons first, then the video cropped toward the right.
+   Same aqua background: solid top colour above, the sampled gradient aligned to the video below. */
 @media (max-width:899px){
-  .hx-hero{display:flex;flex-direction:column;height:auto;min-height:0;
-    background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.28) 1.2px,transparent 1.7px) 0 0/18px 18px,linear-gradient(to bottom,var(--hx-t,#62E6DF),var(--hx-m,#6fe7e1))}
-  .hx-copy{padding:clamp(1.5rem,6vw,2.5rem) var(--gutter,1.25rem) 1rem}
-  .hx-l{font-size:clamp(3rem,15vw,6.5rem)}
+  .hx-hero{display:flex;flex-direction:column;background-color:var(--hx-c0,#c9f6f3);background-position:left bottom}
+  .hx-copy{padding:clamp(1.5rem,6vw,2.5rem) var(--gutter,1.25rem) 1rem;align-self:stretch}
+  .hx-l{font-size:clamp(2.8rem,15vw,6.5rem)}
   .hx-l2{margin-left:clamp(.5rem,6vw,2.5rem)}
-  .hx-media{position:relative;width:100%;aspect-ratio:4/5;max-height:72svh;touch-action:pan-y}
-  .hx-fx,.hx-hero[data-gap] .hx-fx{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8%);mask-image:linear-gradient(to bottom,transparent 0,#000 8%);-webkit-mask-composite:source-over;mask-composite:add}
+  .hx-media{width:100%;aspect-ratio:4/5;max-height:72svh;touch-action:pan-y}
+  .hx-fx{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 6%);mask-image:linear-gradient(to bottom,transparent 0,#000 6%)}
   .hx-video{object-fit:cover;object-position:right center}
   .hx-media .hx1{top:10%;left:6%}
   .hx-media .hx2{display:none}

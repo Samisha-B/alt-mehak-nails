@@ -20,6 +20,8 @@ const MODE = VIDEO ? 'video' : FRAMES.length ? 'frames' : 'svg';
 const DEAD = 0.08;
 const EASE = 0.12;
 const DRAG = 2.4;
+// vertical positions (0 = top, 1 = bottom) sampled along the video's left edge to rebuild its backdrop gradient
+const POINTS = [0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.85, 1];
 
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 const deadzone = (v) => {
@@ -86,7 +88,7 @@ export default function CursorHero() {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    let alive = true, ready = false, dirty = true, visible = true, sampled = false;
+    let alive = true, ready = false, dirty = true, visible = true, sampled = false, tries = 0;
     let dur = 0, lastSet = -1, fw = 0, fh = 0;
     let imgs = [];
 
@@ -120,34 +122,47 @@ export default function CursorHero() {
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) dirty = true; });
     io.observe(hero);
 
-    // Sample the video's backdrop colour (left strip: top / middle / bottom) so the hero background matches it.
-    const sample = (src) => {
-      if (sampled) return;
+    // Rebuild the video's own backdrop gradient: sample several points down its LEFT edge and paint the hero with them.
+    // A black / not-yet-decoded frame is rejected (returns false) and sampling is retried on a later frame.
+    const trySample = (src) => {
+      if (sampled) return true;
       try {
+        const W = 96, H = 54;
         const t = document.createElement('canvas');
-        t.width = 64; t.height = 36;
+        t.width = W; t.height = H;
         const g = t.getContext('2d', { willReadFrequently: true });
-        g.drawImage(src, 0, 0, 64, 36);
-        const avg = (y) => {
+        g.drawImage(src, 0, 0, W, H);
+        const cols = POINTS.map((f) => {
+          const y = Math.min(H - 3, Math.round(f * (H - 3)));
           const d = g.getImageData(0, y, 3, 3).data;
           let r = 0, gg = 0, b = 0;
           for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
           const n = d.length / 4;
-          return 'rgb(' + Math.round(r / n) + ',' + Math.round(gg / n) + ',' + Math.round(b / n) + ')';
-        };
-        hero.style.setProperty('--hx-t', avg(0));
-        hero.style.setProperty('--hx-m', avg(16));
-        hero.style.setProperty('--hx-b', avg(33));
-      } catch (err) { /* keep default aqua */ }
-      sampled = true;
+          return [Math.round(r / n), Math.round(gg / n), Math.round(b / n)];
+        });
+        const bright = cols.every(([r, gg, b]) => r * 0.3 + gg * 0.59 + b * 0.11 > 90);
+        if (!bright) return false;
+        const stops = cols.map((k, i) => 'rgb(' + k.join(',') + ') ' + Math.round(POINTS[i] * 100) + '%');
+        hero.style.setProperty('--hx-bg', 'linear-gradient(to bottom,' + stops.join(',') + ')');
+        hero.style.setProperty('--hx-c0', 'rgb(' + cols[0].join(',') + ')');
+        hero.style.setProperty('--hx-c1', 'rgb(' + cols[cols.length - 1].join(',') + ')');
+        sampled = true;
+        return true;
+      } catch (err) {
+        sampled = true; // unreadable canvas: keep the default aqua gradient
+        return true;
+      }
+    };
+    const sampleNow = () => {
+      if (sampled) return;
+      if (MODE === 'video') trySample(video);
+      else if (MODE === 'frames' && imgs[0]) trySample(imgs[0]);
     };
 
-    // Keep canvas resolution = displayed size x devicePixelRatio (capped at native); report gap/height to CSS.
+    // Keep the gradient aligned to the video's height; keep canvas resolution = displayed size x devicePixelRatio (capped at native).
     const fit = () => {
       const r = media.getBoundingClientRect();
       hero.style.setProperty('--hx-vh', Math.round(r.height) + 'px');
-      const abs = getComputedStyle(media).position === 'absolute';
-      if (abs && hero.clientHeight - r.height > 2) hero.setAttribute('data-gap', ''); else hero.removeAttribute('data-gap');
       if (MODE === 'frames' && c && fw && r.width) {
         const w = Math.min(Math.round(r.width * (window.devicePixelRatio || 1)), fw);
         const h = Math.max(1, Math.round((w * r.height) / r.width));
@@ -157,7 +172,7 @@ export default function CursorHero() {
     };
     const ro = new ResizeObserver(fit);
     ro.observe(media);
-    ro.observe(hero);
+    fit();
 
     const drawFrame = (p) => {
       const W = c.width, H = c.height;
@@ -178,19 +193,23 @@ export default function CursorHero() {
       video.muted = true;
       video.pause();
       const init = () => {
-        if (!alive || ready) return;
-        dur = video.duration || 0;
-        fw = video.videoWidth; fh = video.videoHeight;
-        if (!fw || !fh || !dur) return;
-        hero.style.setProperty('--hx-nw', fw + 'px');
-        hero.style.setProperty('--hx-r', (fw / fh).toFixed(5));
-        console.info('[hero] video ' + fw + 'x' + fh + ', ' + dur.toFixed(2) + 's');
-        sample(video);
-        ready = true; dirty = true;
-        fit();
+        if (!alive) return;
+        if (!ready) {
+          dur = video.duration || 0;
+          fw = video.videoWidth; fh = video.videoHeight;
+          if (!fw || !fh || !dur) return;
+          hero.style.setProperty('--hx-nw', fw + 'px');
+          hero.style.setProperty('--hx-r', (fw / fh).toFixed(5));
+          console.info('[hero] video ' + fw + 'x' + fh + ', ' + dur.toFixed(2) + 's');
+          ready = true; dirty = true;
+          fit();
+        }
+        sampleNow();
       };
-      video.addEventListener('loadeddata', init);
       video.addEventListener('loadedmetadata', init);
+      video.addEventListener('loadeddata', init);
+      video.addEventListener('canplay', init);
+      video.addEventListener('seeked', sampleNow);
       if (video.readyState >= 2) init();
     } else if (MODE === 'frames') {
       Promise.all(FRAMES.map((u) => new Promise((res) => {
@@ -206,14 +225,15 @@ export default function CursorHero() {
         fw = imgs[0].naturalWidth; fh = imgs[0].naturalHeight;
         hero.style.setProperty('--hx-nw', fw + 'px');
         hero.style.setProperty('--hx-r', (fw / fh).toFixed(5));
-        sample(imgs[0]);
         ready = true; dirty = true;
         fit();
+        sampleNow();
       });
     }
 
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      if (ready && !sampled && tries++ < 240) sampleNow();
       const px = cx, py = cy;
       cx += (tx - cx) * EASE;
       cy += (ty - cy) * EASE;
