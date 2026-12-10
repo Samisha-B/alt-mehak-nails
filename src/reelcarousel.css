@@ -1,0 +1,32 @@
+/* REELS: a 3D curved coverflow. The centred reel faces you and plays; reels on each side turn in toward the middle and come
+   forward at the outer edges, like the inside of a curved wall. Click a side reel, drag, use the arrows, dots or the keyboard.
+   This file loads before y2k2.css, so the rules use the .yx-reels prefix. */
+
+.yx-reels .rc-stage{--cw:clamp(150px,19vw,270px);--ch:calc(var(--cw) * 16 / 9);position:relative;height:calc(var(--ch) + 4.5rem);margin-top:1.5rem;perspective:1500px;perspective-origin:50% 38%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:6px}
+.yx-reels .rc-stage:active{cursor:grabbing}
+.yx-reels .rc-track{list-style:none;margin:0;padding:0;position:relative;height:100%;transform-style:preserve-3d}
+
+.yx-reels .rc-item{position:absolute;left:50%;top:1.5rem;width:var(--cw);height:var(--ch);
+  transform:translateX(calc(-50% + var(--o) * var(--cw) * .84)) translateZ(calc(var(--ao) * 70px)) rotateY(calc(var(--o) * -1 * 24deg)) scale(var(--sc));
+  z-index:calc(20 - var(--ao));opacity:var(--op);pointer-events:var(--pe);
+  transition:transform .6s cubic-bezier(.22,.8,.2,1),opacity .4s ease}
+
+.yx-reels .rc-reel{position:relative;display:block;width:100%;height:100%;border-radius:22px;overflow:hidden;color:#fff;background:var(--navy2);border:4px solid #fff;outline:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);cursor:inherit;text-decoration:none}
+.yx-reels .rc-item:not(.is-active) .rc-reel{cursor:pointer}
+.yx-reels .rc-item.is-active .rc-reel{border-color:#fff;box-shadow:12px 12px 0 var(--aq),0 0 0 calc(3px) var(--ink);cursor:pointer}
+.yx-reels .rc-reel img,.yx-reels .rc-reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.yx-reels .rc-reel::after{content:'';position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(17,17,17,.65));pointer-events:none}
+.yx-reels .rc-item:not(.is-active) .rc-reel::before{content:'';position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.12);pointer-events:none}
+
+/* dots + controls */
+.yx-reels .rc-dots{display:flex;justify-content:center;gap:.5rem;margin:.4rem 0 1rem}
+.yx-reels .rc-dots button{width:10px;height:10px;padding:0;border-radius:99px;border:2px solid var(--ink);background:#fff;cursor:pointer;transition:width .3s ease,background .3s ease}
+.yx-reels .rc-dots button.on{width:28px;background:var(--ink)}
+.yx-reels .yx-arrow:disabled{opacity:.45;cursor:default}
+
+@media (max-width:700px){
+  .yx-reels .rc-stage{--cw:clamp(150px,52vw,230px)}
+  .yx-reels .rc-item{transform:translateX(calc(-50% + var(--o) * var(--cw) * .9)) translateZ(calc(var(--ao) * 40px)) rotateY(calc(var(--o) * -1 * 20deg)) scale(var(--sc))}
+  .yx-reels .rc-item[data-ao='2'],.yx-reels .rc-item[data-ao='3']{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.yx-reels .rc-item,.yx-reels .rc-dots button{transition:none}}
