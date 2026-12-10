@@ -10,7 +10,7 @@ const DECO = {
   'internet-girl': { kind: 'cursor', pos: 'br', w: 'w-s', r: '-4deg', notif: 'alt mehak is online' },
 };
 
-// Playful label stuck on each tile. Collection names and links are unchanged.
+// Playful label shown inside each tile's text panel. Collection names and links are unchanged.
 const KICK = {
   'chrome-baby': 'pretty problems, chrome edition',
   'aqua-dreams': 'main character in the deep end',
@@ -36,8 +36,8 @@ export default function Collections() {
               <div className='coll-art' aria-hidden='true'>
                 {cover ? <img src={cover} alt='' loading='lazy' /> : <span className='glyph'>{c.glyph}</span>}
               </div>
-              <span className='yx-kick'>{KICK[c.id] || c.blurb}</span>
               <div className='coll-info'>
+                <span className='yx-kick'>{KICK[c.id] || c.blurb}</span>
                 <span className='micro'>{String(i + 1).padStart(2, '0')} / {n ? n + (n === 1 ? ' set' : ' sets') : 'dropping soon'}</span>
                 <h3>{c.name}</h3>
                 <p>{c.blurb}</p>

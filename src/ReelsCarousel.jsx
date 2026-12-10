@@ -39,19 +39,19 @@ export default function ReelsCarousel() {
   };
   return (
     <section id='reels' className='section yx-reels'>
-      <Sticker kind='cd' className='rs1' r={14} w={84} />
-      <Sticker kind='star' className='rs2' r={-10} w={60} delay={.5} />
+      <Sticker kind='cd' className='rs1' r={14} w={72} />
+      <Sticker kind='sparkle' className='rs2' r={-10} w={44} delay={.5} />
       <p className='eyebrow'>/ reel life</p>
       <h2 className='h2'>scroll her <span className='hl'>reels</span></h2>
-      <p className='lead'>GRWMs, nail drops and behind-the-scenes. Swipe, drag or hit the arrows.</p>
-      <div className='yx-reels-wrap'>
-        <button type='button' className='yx-arrow prev' aria-label='Previous reels' onClick={() => go(-1)}>‹</button>
-        <ul className='yx-reels-track' ref={track} tabIndex={0} aria-label='Instagram reels carousel'>
-          {list.map((r) => <Card key={r.id} reel={r} />)}
-        </ul>
-        <button type='button' className='yx-arrow next' aria-label='Next reels' onClick={() => go(1)}>›</button>
+      <p className='lead'>GRWMs, nail drops and behind-the-scenes. Swipe, drag or use the arrows.</p>
+      <ul className='yx-reels-track' ref={track} tabIndex={0} aria-label='Instagram reels carousel'>
+        {list.map((r) => <Card key={r.id} reel={r} />)}
+      </ul>
+      <div className='yx-reels-ctl'>
+        <button type='button' className='yx-arrow' aria-label='Previous reels' onClick={() => go(-1)}>‹</button>
+        {insta && <a className='btn pink' href={insta.href} target='_blank' rel='noopener noreferrer'>Follow on Instagram</a>}
+        <button type='button' className='yx-arrow' aria-label='Next reels' onClick={() => go(1)}>›</button>
       </div>
-      {insta && <a className='btn pink yx-follow' href={insta.href} target='_blank' rel='noopener noreferrer'>Follow on Instagram</a>}
     </section>
   );
 }

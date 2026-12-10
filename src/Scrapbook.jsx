@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { UNIVERSE_ITEMS } from './media.js';
+import { UNIVERSE_ITEMS, UNIVERSE_EXTRA } from './media.js';
 import Clip from './Clip.jsx';
 import Sticker from './Stickers.jsx';
 
-// Each photo has a fixed slot in the board (see y2k2.css .yx-s-*), a tape colour, a tilt, and at most two stickers.
-// Stickers sit on frame corners only, so faces stay clear. Each one echoes its photo's theme.
+// Each board photo has a fixed slot (see y2k2.css .yx-s-*), a tape colour, a tilt and at most two stickers.
+// Stickers sit on frame corners only, so faces stay clear. Every sticker is an original Y2K.jsx object.
 const META = {
-  grwm: { rot: -2.2, tape: 'pink', stk: [['star', 'tr', 62], ['sparkle', 'bl', 44]] },
-  outfit: { rot: 1.8, tape: 'aqua', stk: [['butterfly', 'tl', 76]] },
+  grwm: { rot: -2.2, tape: 'pink', stk: [['star', 'tr', 44], ['sparkle', 'bl', 40]] },
+  outfit: { rot: 1.8, tape: 'aqua', stk: [['ipod', 'tl', 44]] },
   portrait: { rot: -1.2, tape: 'pink', stk: [['digicam', 'br', 84]] },
-  bts: { rot: 1.4, tape: 'blue', stk: [['cd', 'tr', 72]] },
-  nails: { rot: -1.8, tape: 'pink', stk: [['flower', 'bl', 58], ['heart', 'tr', 48]] },
-  dump: { rot: 2, tape: 'aqua', stk: [['cursor', 'tl', 44]] },
-  fit: { rot: -1.2, tape: 'blue', stk: [['butterfly', 'br', 70]] },
+  bts: { rot: 1.4, tape: 'blue', stk: [['cd', 'tr', 66]] },
+  nails: { rot: -1.8, tape: 'pink', stk: [['heart', 'tr', 42], ['sparkle', 'bl', 38]] },
+  dump: { rot: 2, tape: 'aqua', stk: [['cursor', 'tl', 36]] },
+  fit: { rot: -1.2, tape: 'blue', stk: [['flip', 'br', 46]] },
 };
+const EXTRA_ROT = [-2, 1.5, -1, 2, -1.5];
+const EXTRA_TAPE = ['pink', 'aqua', 'blue'];
+const ALL = [...UNIVERSE_ITEMS, ...UNIVERSE_EXTRA];
 
 function Lightbox({ items, index, onClose, onNav }) {
   const t = items[index];
@@ -48,10 +51,24 @@ function Lightbox({ items, index, onClose, onNav }) {
   );
 }
 
+function Photo({ t, i, onOpen }) {
+  return (
+    <>
+      <span className='yx-tape' aria-hidden='true' />
+      <button type='button' className='yx-photo' onClick={(e) => onOpen(i, e.currentTarget)} aria-label={'Open larger view: ' + t.caption}>
+        {t.clip ? <Clip src={t.clip} poster={t.src} /> : t.src ? <img src={t.src} alt='' loading='lazy' draggable='false' /> : <span className='yx-ph'>{t.label}</span>}
+        {t.clip && <span className='yx-play small' aria-hidden='true'>▶</span>}
+        {t.sticker && <span className='yx-pill'>{t.sticker}</span>}
+      </button>
+      <figcaption className='yx-cap'>{t.caption}</figcaption>
+    </>
+  );
+}
+
 export default function Scrapbook() {
   const [open, setOpen] = useState(null);
   const trigger = useRef(null);
-  const n = UNIVERSE_ITEMS.length;
+  const n = ALL.length;
   const onOpen = (i, el) => { trigger.current = el; setOpen(i); };
   const onClose = useCallback(() => { setOpen(null); if (trigger.current) trigger.current.focus(); }, []);
   const onNav = useCallback((k) => setOpen((o) => (o === null ? o : (o + k + n) % n)), [n]);
@@ -68,17 +85,11 @@ export default function Scrapbook() {
         <p className='yx-label l-c'>no filter, just flash ⚡</p>
 
         {UNIVERSE_ITEMS.map((t, i) => {
-          const m = META[t.id] || { rot: 0, tape: 'pink', stk: [] };
+          const m = META[t.id] || { rot: 0, stk: [] };
           return (
-            <figure key={t.id} className={'yx-pic yx-s-' + t.id} style={{ '--rot': m.rot + 'deg' }}>
+            <figure key={t.id} className={'yx-pic yx-s-' + t.id} style={{ '--rot': m.rot + 'deg', '--tp': 'var(--tape-' + m.tape + ')' }}>
               <div className='yx-paper'>
-                <span className={'yx-tape ' + m.tape} aria-hidden='true' />
-                <button type='button' className='yx-photo' onClick={(e) => onOpen(i, e.currentTarget)} aria-label={'Open larger view: ' + t.caption}>
-                  {t.clip ? <Clip src={t.clip} poster={t.src} /> : t.src ? <img src={t.src} alt='' loading='lazy' draggable='false' /> : <span className='yx-ph'>{t.label}</span>}
-                  {t.clip && <span className='yx-play small' aria-hidden='true'>▶</span>}
-                  {t.sticker && <span className='yx-pill'>{t.sticker}</span>}
-                </button>
-                <figcaption className='yx-cap'>{t.caption}</figcaption>
+                <Photo t={t} i={i} onOpen={onOpen} />
               </div>
               {m.stk.map(([k, p, w]) => <Sticker key={k + p} kind={k} className={'at-' + p} r={p === 'tl' || p === 'br' ? -10 : 10} w={w} delay={i * 0.3} />)}
             </figure>
@@ -93,8 +104,24 @@ export default function Scrapbook() {
           </ol>
         </aside>
       </div>
+
+      {UNIVERSE_EXTRA.length > 0 && (
+        <>
+          <p className='yx-label yx-album'>✦ more from the album ✦</p>
+          <div className='yx-extras'>
+            {UNIVERSE_EXTRA.map((t, k) => (
+              <figure key={t.id} className='yx-pic yx-ex' style={{ '--rot': EXTRA_ROT[k % EXTRA_ROT.length] + 'deg', '--tp': 'var(--tape-' + EXTRA_TAPE[k % EXTRA_TAPE.length] + ')' }}>
+                <div className='yx-paper'>
+                  <Photo t={t} i={UNIVERSE_ITEMS.length + k} onOpen={onOpen} />
+                </div>
+              </figure>
+            ))}
+          </div>
+        </>
+      )}
+
       <p className='fine'>Fan-made concept inspired by Alt Mehak's public-facing aesthetic. Not an official store and not endorsed by her.</p>
-      {open !== null && <Lightbox items={UNIVERSE_ITEMS} index={open} onClose={onClose} onNav={onNav} />}
+      {open !== null && <Lightbox items={ALL} index={open} onClose={onClose} onNav={onNav} />}
     </section>
   );
 }

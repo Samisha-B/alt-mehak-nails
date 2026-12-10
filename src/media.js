@@ -52,7 +52,7 @@ export const PRODUCT_IMAGES = (() => {
 export const UNIVERSE_LINKS = {};
 
 // Universe scrapbook. Photos: src/assets/universe/<id>.jpg. Looping muted clips: src/assets/universe/<id>.mp4.
-export const UNIVERSE_ITEMS = [
+const BOARD = [
   { id: 'grwm', label: 'GRWM', caption: 'get ready with me', sticker: 'GRWM', rot: '-2deg', video: true },
   { id: 'outfit', label: 'OUTFIT CHECK', caption: 'outfit check, girl', sticker: '', rot: '1.5deg' },
   { id: 'portrait', label: 'FLASH PORTRAIT', caption: 'flash on, no filter', sticker: 'ALT PICK', rot: '2deg' },
@@ -60,9 +60,27 @@ export const UNIVERSE_ITEMS = [
   { id: 'nails', label: 'NAIL CLOSE-UP', caption: 'nails of the week', sticker: 'NEW', rot: '1deg' },
   { id: 'dump', label: 'PHOTO DUMP', caption: 'photo dump #01', sticker: '', rot: '-2.5deg' },
   { id: 'fit', label: 'FIT PIC', caption: 'excuze moi', sticker: '', rot: '2deg' },
-].map((t) => ({
+];
+
+export const UNIVERSE_ITEMS = BOARD.map((t) => ({
   ...t,
   src: universeFiles[t.id] || null,
   clip: universeClips[t.id] || null,
   href: UNIVERSE_LINKS[t.id] || null,
 }));
+
+// Any other photo in src/assets/universe/ (for example 1.png ... 5.png) that is not one of the named board slots.
+// They are shown in an album strip under the collage so no supplied photo is left unused.
+const taken = new Set(BOARD.map((t) => t.id));
+export const UNIVERSE_EXTRA = [...new Set([...Object.keys(universeFiles), ...Object.keys(universeClips)])]
+  .filter((k) => !taken.has(k))
+  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  .map((k) => ({
+    id: k,
+    label: 'PHOTO ' + k,
+    caption: 'photo dump #' + String(k).padStart(2, '0'),
+    sticker: '',
+    src: universeFiles[k] || null,
+    clip: universeClips[k] || null,
+    href: UNIVERSE_LINKS[k] || null,
+  }));
