@@ -1,7 +1,8 @@
 /* HERO ONLY.
    The video keeps its native 16:9 ratio, anchored right: width = min(100%, native width, (100svh - nav) x ratio).
    The VIDEO'S HEIGHT SETS THE HERO HEIGHT (no fixed height, min-height or bottom spacing), so the hero ends exactly
-   where the character is cut off and the next section starts right after.
+   where the character is cut off and the next section starts right after. The crossed marquee strips are centred on
+   that join (see y2k2.css); the copy keeps clear of them with extra bottom padding.
    The hero background is the video's own aqua gradient, rebuilt in CursorHero.jsx from several points down the video's
    left edge (--hx-bg / --hx-c0 / --hx-c1). On wide screens it simply extends sideways; the video is never enlarged.
    Only the video's LEFT edge is feathered. There is no dark overlay and no bottom fade. */
@@ -12,8 +13,8 @@
   background-image:var(--hx-bg,linear-gradient(to bottom,#c9f6f3 0%,#8fecea 45%,#62E6DF 100%));
   background-repeat:no-repeat;background-position:left top;background-size:100% var(--hx-vh,100%)}
 
-/* left: copy, centred vertically in the video's height, aligned with the nav logo (same container column) */
-.hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;justify-self:start;min-width:0;padding-block:clamp(.5rem,2svh,1.5rem)}
+/* left: copy, centred vertically in the video's height (above the strip zone), aligned with the nav logo */
+.hx-copy{grid-column:2;grid-row:1;position:relative;z-index:3;align-self:center;justify-self:start;min-width:0;padding-block:clamp(.5rem,2svh,1.5rem) clamp(3rem,9svh,6rem)}
 .hx-hello{display:inline-block;margin:0 0 clamp(.1rem,.6svh,.4rem);font-family:'Caveat','Comic Sans MS',cursive;font-size:clamp(1.3rem,min(2.4vw,4svh),2.2rem);line-height:1;color:#ff2e93;rotate:-3deg}
 .hx-title{margin:0;display:grid;justify-items:start;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.84}
 .hx-l{position:relative;isolation:isolate;display:block;max-width:100%;white-space:nowrap;font-size:clamp(2.6rem,min(8vw,12svh),7.5rem);paint-order:stroke fill;-webkit-text-stroke:3px #111;text-shadow:none}
@@ -44,7 +45,7 @@
 .hx-media .hx1{top:14%;left:43%;width:clamp(30px,2.8vw,50px)}
 .hx-media .hx2{top:5%;left:52%;width:clamp(40px,3.8vw,64px)}
 .hx-media .hx3{top:8%;left:92%;width:clamp(26px,2.4vw,42px)}
-.hx-media .hx4{top:78%;left:46%;width:clamp(60px,5.6vw,92px)}
+.hx-media .hx4{top:74%;left:46%;width:clamp(60px,5.6vw,92px)}
 .hx-media .hx5{top:52%;left:94%;width:clamp(28px,2.6vw,44px)}
 
 /* SVG fallback character reacts to the cursor too */
@@ -64,7 +65,7 @@
   .hx-media .hx1{top:10%;left:6%}
   .hx-media .hx2{display:none}
   .hx-media .hx3{top:6%;left:auto;right:6%}
-  .hx-media .hx4{top:auto;bottom:6%;left:5%}
+  .hx-media .hx4{top:auto;bottom:16%;left:5%}
   .hx-media .hx5{top:50%;left:auto;right:4%}
 }
 @media (max-width:420px){.hx-cta .btn{flex:1 1 100%}}

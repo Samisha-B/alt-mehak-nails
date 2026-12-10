@@ -1,6 +1,8 @@
-:root{--hot:#ff2e93;--aq:#62E6DF;--pb:#A4E9EF;--cr:#F7F5EC;--ink:#111;--navy2:#252C38;--hand:'Caveat','Comic Sans MS',cursive;--mark:'Permanent Marker',cursive;--chromeg:linear-gradient(135deg,#fff 0%,#c8dce1 22%,#f7fbfc 38%,#8fa6b0 55%,#fff 70%,#c8dce1 100%);--tape-pink:#ff8fcb;--tape-aqua:#62E6DF;--tape-blue:#9ec9ff}
+:root{--hot:#ff2e93;--aq:#62E6DF;--pb:#A4E9EF;--cr:#F7F5EC;--ink:#111;--navy2:#252C38;--hand:'Caveat','Comic Sans MS',cursive;--mark:'Permanent Marker',cursive;--chromeg:linear-gradient(135deg,#fff 0%,#c8dce1 22%,#f7fbfc 38%,#8fa6b0 55%,#fff 70%,#c8dce1 100%);--tape-pink:#ff8fcb;--tape-aqua:#62E6DF;--tape-blue:#9ec9ff;
+  /* room a neighbouring section keeps clear next to a strip: half the tallest strip + its tilt across the viewport + breathing space */
+  --rb-clear:calc(48px + 2.7vw + 1.25rem)}
 html{scroll-behavior:smooth}
-body{overflow-x:clip}
+html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* buttons: individual transform properties so the magnetic --mx/--my transform from glass.css keeps working */
@@ -24,24 +26,8 @@ body{overflow-x:clip}
 .yx-sticker .deco{position:static!important;width:100%!important;transform:none!important;animation:none!important;display:block}
 @keyframes yxBob{50%{translate:0 -8px}}
 
-/* hero */
+/* hero (legacy rules; the live hero is styled in herochar.css) */
 .hero.yx-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:end;gap:0;min-height:calc(100svh - var(--nav-h,64px));padding-block:2rem 0;overflow:hidden;background:radial-gradient(60% 50% at 78% 30%,rgba(255,255,255,.75),transparent 70%),radial-gradient(40% 40% at 8% 90%,rgba(255,46,147,.22),transparent 70%),linear-gradient(165deg,var(--aqua,#62E6DF),var(--ice,#A4E9EF))}
-.yx-hero-copy{position:relative;z-index:3;align-self:center;padding-bottom:2rem;min-width:0}
-.yx-hello{font-family:var(--hand);font-size:2.2rem;color:var(--hot);rotate:-3deg;margin:0 0 .3rem;display:inline-block}
-.yx-hero h1{margin:0;line-height:.8;font-family:var(--display);font-weight:400;text-transform:uppercase}
-.yx-hero .yx-l{display:block;position:relative;isolation:isolate;width:max-content;max-width:100%;font-size:clamp(3.2rem,11.5vw,10.5rem);text-shadow:none;paint-order:stroke fill}
-.yx-l::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:0}
-.yx-hero .l1{color:var(--hot);-webkit-text-stroke:3px var(--ink);rotate:-4deg}
-.yx-l.l1::before{color:var(--ink);translate:.05em .05em}
-.yx-hero .l2{color:#fff;-webkit-text-stroke:3px var(--ink);rotate:2deg;margin:-.1em 0 0 6vw}
-.yx-l.l2::before{color:var(--hot);translate:-.05em .05em}
-.yx-hero .l3{color:var(--ink);rotate:-2deg;margin:-.1em 0 0 1.5vw}
-.yx-l.l3::before{color:#fff;translate:.04em .05em}
-.yx-hero .tag{margin:1.4rem 0 1.2rem}
-.yx-hero .cta-row{gap:.9rem}
-.yx-hero .cta-row .btn{min-width:11rem}
-.yx-char{position:relative;z-index:1;align-self:end;justify-self:center;width:min(100%,520px);margin-left:-8%;--lx:0}
-.yx-char::before{content:'';position:absolute;z-index:-1;left:50%;bottom:6%;width:92%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0 30%,rgba(255,46,147,.55) 31% 33%,rgba(255,255,255,.35) 34% 62%,transparent 63%)}
 .yx-svg,.yx-frame{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain;user-select:none}
 .yx-svg{animation:yxBreath 4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes yxBreath{50%{transform:scale(1.012) translateY(-4px)}}
@@ -53,24 +39,15 @@ body{overflow-x:clip}
 @keyframes yxSwing{50%{transform:rotate(9deg)}}
 .yx-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:yxBlink 5s infinite}
 @keyframes yxBlink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
-/* hero stickers live in the empty right-hand margin and the top strip, never over the heading */
-.hs1{top:6%;right:4%;width:44px}
-.hs2{top:46%;right:1.5%;width:44px}
-.hs3{bottom:5%;left:57%;width:84px}
-.hs4{top:66%;right:4%;width:40px}
-.hs5{top:5%;left:60%;width:36px}
-@media (max-width:900px){
-  .hero.yx-hero{grid-template-columns:1fr}
-  .yx-char{width:min(82%,380px);margin:-1rem auto 0}
-  .hs2,.hs3,.hs5{display:none}
-  .hs1{top:2%;right:6%}
-  .hs4{top:auto;bottom:4%;right:6%}
-}
 
-/* ribbons: height follows the tilt, so there is no wasted space and no clipping */
-.yx-rwrap{position:relative;height:calc(var(--bh) + var(--sweep) + 12px);overflow:hidden;z-index:2;pointer-events:none}
+/* MARQUEE STRIPS
+   Each wrapper is transparent and takes NO vertical space (height 0, no padding or margin), so the two sections it sits
+   between touch. The tilted band is centred on that join: half over the section above, half over the section below.
+   z-index 50 keeps it above both sections' backgrounds and decorations but below the nav (z-index 100).
+   The band is 110% wide so the tilted ends never show; the page clips sideways overflow only (overflow-x: clip). */
+.yx-rwrap{position:relative;z-index:50;height:0;margin:0;padding:0;background:transparent;overflow:visible;pointer-events:none}
 .yx-rwrap.s-sm{--bh:40px;--fs:1rem}.yx-rwrap.s-md{--bh:64px;--fs:1.7rem}.yx-rwrap.s-lg{--bh:96px;--fs:2.9rem}
-.yx-rband{position:absolute;left:-10%;width:120%;top:50%;translate:0 -50%;rotate:var(--rot);height:var(--bh);display:flex;align-items:center;overflow:hidden;border-block:3px solid var(--ink);box-shadow:0 6px 0 rgba(17,17,17,.2);font-size:var(--fs)}
+.yx-rband{position:absolute;left:-5%;width:110%;top:0;translate:0 -50%;rotate:var(--rot);height:var(--bh);display:flex;align-items:center;overflow:hidden;border-block:3px solid var(--ink);box-shadow:0 6px 0 rgba(17,17,17,.2);font-size:var(--fs)}
 .yx-rtrack{display:flex;width:max-content;animation:yxScroll var(--sp) linear infinite;animation-direction:var(--dir)}
 .yx-rhalf{display:flex;flex:none;align-items:center}
 @keyframes yxScroll{to{transform:translateX(-50%)}}
@@ -81,8 +58,13 @@ body{overflow-x:clip}
 .t-aqua{background:var(--aq);color:var(--ink)}.t-aqua .alt{color:var(--hot)}
 .t-ink{background:var(--ink);color:var(--pb)}.t-ink .alt{color:var(--hot)}
 .t-chrome{background:var(--chromeg);color:var(--navy2)}.t-chrome .alt{color:var(--hot)}
-.yx-cross{display:grid}.yx-cross>.yx-rwrap{grid-area:1/1}
+/* a crossed pair: both zero-height wrappers share the same join line */
+.yx-cross{position:relative;z-index:50;height:0;margin:0;padding:0}
 @media (prefers-reduced-motion:reduce){.yx-rtrack,.yx-sticker,.yx-svg,.yx-ear,.yx-lid{animation:none}}
+
+/* clearance: sections next to a strip keep their content out from behind it */
+.yx-rwrap + .section,.yx-cross + .section{padding-top:max(clamp(4rem,9vw,7rem),var(--rb-clear))}
+.section:has(+ .yx-rwrap),.section:has(+ .yx-cross),main > .section:last-child{padding-bottom:max(clamp(4rem,9vw,7rem),var(--rb-clear))}
 
 /* reels */
 .yx-reels{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(160deg,var(--hot),#ff8fcb 55%,var(--pb));color:#fff;overflow:hidden}
@@ -168,9 +150,10 @@ body{overflow-x:clip}
 .mfig svg{height:auto}
 @media (max-width:900px){.lk-ph{top:-5rem}}
 
-/* footer: sticker band sits ABOVE the text (reserved padding), so nothing overlaps the heading */
-.footer.yx-foot{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(180deg,var(--hot),#ff7ac0 60%,var(--pb));color:#fff;padding:0;overflow:hidden;position:relative}
-.yx-foot-in{position:relative;max-width:1100px;margin:0 auto;padding:6.5rem 1.5rem 3rem;text-align:center}
+/* footer: its strip sits ON the join with the page above (the footer lets it overflow upward); the sticker band and the
+   heading start below it, so nothing is hidden behind the strip */
+.footer.yx-foot{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(180deg,var(--hot),#ff7ac0 60%,var(--pb));color:#fff;padding:0;overflow-x:clip;overflow-y:visible;position:relative}
+.yx-foot-in{position:relative;max-width:1100px;margin:0 auto;padding:9rem 1.5rem 3rem;text-align:center}
 .yx-foot-h{font-family:var(--display);font-weight:400;line-height:.88;margin:.6rem 0 2rem;text-transform:uppercase}
 .yx-foot-h .a,.yx-foot-h .b{display:block}
 .yx-foot-h .a{font-size:clamp(3rem,13vw,10rem);color:var(--cr);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;rotate:-2deg;text-shadow:6px 6px 0 var(--ink)}
@@ -181,5 +164,5 @@ body{overflow-x:clip}
 .yx-foot .micro{color:inherit}.yx-foot-win .micro{color:var(--hot)}
 .yx-foot .fine{color:#fff;opacity:.9}
 .yx-totop{display:inline-block;margin:.5rem 0 1.5rem}
-.fs1{top:1.2rem;left:8%;width:72px}.fs2{top:1.5rem;left:30%;width:60px}.fs3{top:1.4rem;right:30%;width:44px}.fs4{top:1rem;right:8%;width:42px}
-@media (max-width:700px){.fs1,.fs3{display:none}.fs2{left:12%}.fs4{right:12%}.yx-foot-in{padding-top:6rem}}
+.fs1{top:4.2rem;left:8%;width:72px}.fs2{top:4.4rem;left:30%;width:60px}.fs3{top:4.4rem;right:30%;width:44px}.fs4{top:4rem;right:8%;width:42px}
+@media (max-width:700px){.fs1,.fs3{display:none}.fs2{left:12%}.fs4{right:12%}.yx-foot-in{padding-top:8rem}}
