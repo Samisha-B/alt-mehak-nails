@@ -1,11 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import './herochar.css';
 import Sticker from './Stickers.jsx';
 
-// Directional frames: src/assets/hero/frame-00.png ... frame-NN.png (left -> right).
+// Character assets live in src/assets/hero/ (see the README there).
+//  1) frame-00.webp ... frame-NN.webp : ordered LEFT -> RIGHT   (preferred)
+//  2) look.mp4 / look.webm            : a clip whose timeline sweeps LEFT -> RIGHT, scrubbed by the cursor
+//  3) nothing                         : built-in SVG character
 const frameFiles = import.meta.glob('./assets/hero/*.{png,webp,jpg,jpeg}', { eager: true, query: '?url', import: 'default' });
+const videoFiles = import.meta.glob('./assets/hero/*.{mp4,webm}', { eager: true, query: '?url', import: 'default' });
 const FRAMES = Object.entries(frameFiles)
   .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
   .map(([, u]) => u);
+const VIDEO = Object.values(videoFiles)[0] || null;
+const MODE = FRAMES.length ? 'frames' : VIDEO ? 'video' : 'svg';
+
+const DEAD = 0.08; // dead zone around the hero centre (fraction of half-size)
+const EASE = 0.09; // smoothing: lower = floatier
+const MAX_W = 1600; // canvas width cap
+
+const clamp = (v) => Math.max(-1, Math.min(1, v));
+const deadzone = (v) => {
+  const a = Math.abs(v);
+  return a < DEAD ? 0 : Math.sign(v) * Math.min(1, (a - DEAD) / (1 - DEAD));
+};
 
 function CharacterSVG() {
   return (
@@ -52,40 +69,122 @@ function CharacterSVG() {
 
 export default function CursorHero() {
   const stage = useRef(null);
-  const img = useRef(null);
+  const canvas = useRef(null);
+  const vid = useRef(null);
+  const [ratio, setRatio] = useState(null);
 
   useEffect(() => {
-    FRAMES.forEach((u) => { const i = new Image(); i.src = u; });
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let target = 0, cur = 0, raf = 0, shown = -1, lastMove = -1e9;
+    const hero = stage.current;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    let alive = true, ready = false, dirty = true, visible = true;
+    let imgs = [];
+    const video = vid.current;
+    const c = canvas.current;
+    const ctx = c ? c.getContext('2d') : null;
+
+    // cursor position RELATIVE TO THE HERO, with a dead zone around its centre
     const onMove = (e) => {
-      target = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
-      lastMove = performance.now();
+      if (e.pointerType === 'touch') return;
+      const r = hero.getBoundingClientRect();
+      tx = deadzone(clamp(((e.clientX - r.left) / r.width) * 2 - 1));
+      ty = deadzone(clamp(((e.clientY - r.top) / r.height) * 2 - 1));
     };
-    const onLeave = () => { target = 0; };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('mouseleave', onLeave);
-    const loop = (t) => {
-      let goal = target;
-      if (!reduce && t - lastMove > 3500) goal = Math.sin(t / 1800) * 0.22;
-      cur += (goal - cur) * 0.08;
-      if (stage.current) stage.current.style.setProperty('--lx', cur.toFixed(4));
-      if (FRAMES.length && img.current) {
-        const i = Math.round(((cur + 1) / 2) * (FRAMES.length - 1));
-        if (i !== shown) { shown = i; img.current.src = FRAMES[i]; }
+    const onLeave = () => { tx = 0; ty = 0; };
+    if (fine && !calm) {
+      hero.addEventListener('pointermove', onMove, { passive: true });
+      hero.addEventListener('pointerleave', onLeave);
+    }
+
+    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) dirty = true; });
+    io.observe(hero);
+
+    const size = (w, h) => {
+      const k = Math.min(1, MAX_W / w);
+      c.width = Math.round(w * k);
+      c.height = Math.round(h * k);
+      setRatio(w / h);
+    };
+
+    const draw = (p, y) => {
+      const W = c.width, H = c.height;
+      // slight overscan so the subtle vertical shift never exposes an edge
+      const ox = -W * 0.015, oy = -H * 0.015 + y * H * 0.012, dw = W * 1.03, dh = H * 1.03;
+      ctx.clearRect(0, 0, W, H);
+      if (MODE === 'frames') {
+        const n = imgs.length;
+        const f = p * (n - 1);
+        const i = Math.floor(f);
+        const j = Math.min(n - 1, i + 1);
+        const a = f - i;
+        ctx.globalAlpha = 1;
+        ctx.drawImage(imgs[i], ox, oy, dw, dh);
+        if (a > 0.001 && j !== i) { ctx.globalAlpha = a; ctx.drawImage(imgs[j], ox, oy, dw, dh); ctx.globalAlpha = 1; }
+      } else {
+        ctx.drawImage(video, ox, oy, dw, dh);
       }
+    };
+
+    if (MODE === 'frames') {
+      if (FRAMES.length < 2) console.warn('[hero] only one frame found: add frame-00..frame-NN for direction changes');
+      Promise.all(FRAMES.map((u) => new Promise((res) => {
+        const im = new Image();
+        im.decoding = 'async';
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = u;
+      }))).then((list) => {
+        if (!alive) return;
+        imgs = list.filter(Boolean);
+        if (!imgs.length) return;
+        size(imgs[0].naturalWidth, imgs[0].naturalHeight);
+        ready = true; dirty = true;
+      });
+    } else if (MODE === 'video' && video) {
+      video.muted = true;
+      video.pause();
+      video.addEventListener('loadedmetadata', () => {
+        size(video.videoWidth, video.videoHeight);
+        video.currentTime = video.duration / 2;
+      });
+      video.addEventListener('seeked', () => { ready = true; dirty = true; });
+      video.load();
+    }
+
+    const loop = () => {
       raf = requestAnimationFrame(loop);
+      const px = cx, py = cy;
+      cx += (tx - cx) * EASE;
+      cy += (ty - cy) * EASE;
+      if (Math.abs(tx - cx) < 0.0005) cx = tx;
+      if (Math.abs(ty - cy) < 0.0005) cy = ty;
+      if (cx !== px || cy !== py) {
+        dirty = true;
+        hero.style.setProperty('--lx', cx.toFixed(4));
+        hero.style.setProperty('--ly', cy.toFixed(4));
+      }
+      if (MODE === 'svg' || !ready || !visible) return;
+      const p = (cx + 1) / 2;
+      if (MODE === 'video') {
+        const t = p * video.duration;
+        if (!video.seeking && Math.abs(video.currentTime - t) > 0.012) video.currentTime = t;
+      }
+      if (dirty && (MODE === 'frames' || video.readyState >= 2)) { draw(p, cy); dirty = false; }
     };
     raf = requestAnimationFrame(loop);
+
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
+      io.disconnect();
+      hero.removeEventListener('pointermove', onMove);
+      hero.removeEventListener('pointerleave', onLeave);
     };
   }, []);
 
   return (
-    <section className='hero yx-hero' id='hero' ref={stage} style={{ '--lx': 0 }}>
+    <section className='hero yx-hero' id='hero' ref={stage} style={{ '--lx': 0, '--ly': 0 }}>
       <div className='yx-hero-copy'>
         <p className='yx-hello'>heLLooOOOoooooo</p>
         <h1 aria-label='WASSUP WASSUP WASSUP!!!'>
@@ -103,8 +202,9 @@ export default function CursorHero() {
           <span className='chip'>vol. 01</span>
         </div>
       </div>
-      <div className='yx-char' aria-hidden='true'>
-        {FRAMES.length ? <img ref={img} className='yx-frame' src={FRAMES[Math.floor(FRAMES.length / 2)]} alt='' draggable='false' /> : <CharacterSVG />}
+      <div className='yx-char' data-mode={MODE} data-wide={ratio && ratio > 1.15 ? 'true' : undefined} style={ratio ? { '--ar': ratio } : undefined} aria-hidden='true'>
+        {MODE === 'svg' ? <CharacterSVG /> : <canvas ref={canvas} className='yx-canvas' width='16' height='9' />}
+        {MODE === 'video' && <video ref={vid} className='yx-vid-src' src={VIDEO} muted playsInline preload='auto' tabIndex={-1} />}
       </div>
       <Sticker kind='star' className='hs1' r={-12} w={74} />
       <Sticker kind='butterfly' className='hs2' r={14} w={92} delay={.6} />
