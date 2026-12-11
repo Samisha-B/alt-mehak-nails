@@ -48,6 +48,11 @@ export const PRODUCT_IMAGES = (() => {
   return out;
 })();
 
+// Every product photo in src/assets/products/ whatever it is called (hover shots left out). Used for the hero nail charms.
+export const ANY_PRODUCT_IMAGES = Object.entries(productFiles)
+  .filter(([k]) => !/-hover$/.test(k))
+  .map(([, u]) => u);
+
 // Links for the video tiles in the Universe section: { grwm: 'https://...', bts: 'https://...' }
 export const UNIVERSE_LINKS = {};
 

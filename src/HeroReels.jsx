@@ -4,7 +4,6 @@ import { REELS } from './media.js';
 import './heroreels.css';
 
 const FALLBACK = ['GRWM', 'outfit check', 'nail reel', 'photo dump', 'behind the scenes', 'pov: press-ons'].map((title, i) => ({ id: 'f' + i, title }));
-const EVERY = 4500; // ms between reels
 
 function ReelModal({ reel, onClose }) {
   const closeRef = useRef(null);
@@ -40,81 +39,41 @@ const Rail = () => (
   </span>
 );
 
+// A nonstop vertical feed: the track scrolls continuously (CSS animation, transform only), 3 seconds per reel, and never pauses on hover.
+// The list is shown twice and the animation moves exactly one list length, so the loop has no jump. It only stands still while the player is open
+// and for prefers-reduced-motion. Only the reels inside the phone play.
 export default function HeroReels() {
   const base = REELS.length ? REELS : FALLBACK;
   const n = base.length;
-  // three copies stacked, so the feed loops forever with no visible jump
-  const list = [0, 1, 2].flatMap((c) => base.map((r, j) => ({ ...r, key: c + '-' + j })));
-  const [i, setI] = useState(n);
-  const [anim, setAnim] = useState(true);
+  const list = [0, 1].flatMap((c) => base.map((r, j) => ({ ...r, key: c + '-' + j })));
   const [open, setOpen] = useState(null);
   const root = useRef(null);
-  const hold = useRef(false);
-  const vis = useRef(true);
-  const moved = useRef(false);
-  const calm = useRef(false);
-  const openRef = useRef(null);
-  openRef.current = open;
-
-  const go = (d) => {
-    if (calm.current) setI((v) => ((((v + d - n) % n) + n) % n) + n);
-    else setI((v) => v + d);
-  };
 
   useEffect(() => {
-    calm.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const el = root.current;
-    const io = new IntersectionObserver(([en]) => { vis.current = en.isIntersecting; }, { threshold: 0.2 });
-    io.observe(el);
-    const t = setInterval(() => { if (!calm.current && !hold.current && vis.current && !openRef.current) setI((v) => v + 1); }, EVERY);
-    return () => { clearInterval(t); io.disconnect(); };
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const view = root.current.querySelector('.hr-view');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const v = en.target.querySelector('video');
+        if (!v) return;
+        if (en.isIntersecting && !calm) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+      });
+    }, { root: view, threshold: 0.1 });
+    root.current.querySelectorAll('li').forEach((li) => io.observe(li));
+    return () => io.disconnect();
   }, []);
 
-  // jump back into the middle copy once the slide finishes (identical cards, so nothing visibly moves)
-  const onEnd = (e) => {
-    if (e.target !== e.currentTarget || e.propertyName !== 'transform') return;
-    if (i >= 2 * n) { setAnim(false); setI(i - n); } else if (i < n) { setAnim(false); setI(i + n); }
-  };
-  useEffect(() => {
-    if (anim) return undefined;
-    let b = 0;
-    const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setAnim(true)); });
-    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
-  }, [anim]);
-
-  // only the current reel and its neighbours play
-  useEffect(() => {
-    root.current.querySelectorAll('li').forEach((li, k) => {
-      const v = li.querySelector('video');
-      if (!v) return;
-      if (Math.abs(k - i) <= 1 && !calm.current) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
-    });
-  }, [i]);
-
-  // vertical drag / swipe
-  const drag = useRef(null);
-  const down = (e) => { drag.current = e.clientY; moved.current = false; hold.current = true; };
-  const move = (e) => { if (drag.current !== null && Math.abs(e.clientY - drag.current) > 8) moved.current = true; };
-  const up = (e) => {
-    if (drag.current === null) return;
-    const dy = e.clientY - drag.current;
-    drag.current = null;
-    if (Math.abs(dy) > 40) go(dy < 0 ? 1 : -1);
-  };
   const pick = (r) => {
-    if (moved.current) { moved.current = false; return; }
     if (!r.video && !r.thumb && r.href) { window.open(r.href, '_blank', 'noopener'); return; }
     setOpen(r);
   };
 
   return (
-    <div className='hr-phone' ref={root} role='region' aria-roledescription='carousel' aria-label='Alt Mehak reels'
-      onMouseEnter={() => { hold.current = true; }} onMouseLeave={() => { hold.current = false; }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }}>
+    <div className='hr-phone' ref={root} role='region' aria-roledescription='carousel' aria-label='Alt Mehak reels'>
       <div className='hr-view'>
-        <ul className={'hr-track' + (anim ? '' : ' no-anim')} style={{ '--i': i }} onTransitionEnd={onEnd}>
-          {list.map((r, k) => (
-            <li key={r.key} className={'hr-card' + (k === i ? ' on' : '')}>
+        <ul className={'hr-track' + (open ? ' paused' : '')} style={{ '--n': n }}>
+          {list.map((r) => (
+            <li key={r.key} className='hr-card'>
               <button type='button' className='hr-reel' aria-label={'Play reel: ' + r.title} onClick={() => pick(r)}>
                 {r.video ? (
                   <video src={r.video} poster={r.thumb || undefined} muted loop playsInline preload='metadata' aria-hidden='true' />

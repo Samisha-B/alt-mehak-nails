@@ -1,20 +1,22 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Sticker from './Stickers.jsx';
 import HeroReels from './HeroReels.jsx';
-import { PRODUCT_IMAGES } from './media.js';
+import { PRODUCT_IMAGES, ANY_PRODUCT_IMAGES, COLLECTION_COVERS } from './media.js';
 import './herochar.css';
 
 // Layered Y2K desktop hero.
-//   back   (data-depth 8)  : clouds, grid floor, sparkles
+//   back   (data-depth 8)  : clouds, grid floor, twinkling sparkles, rising hearts, shooting stars
 //   middle (data-depth 16) : headline block and the reel phone (the phone sits at 3deg and tilts up to 6deg toward the cursor)
 //   front  (data-depth 35) : windows, CD, charms, stickers
 // Parallax (outer wrapper, transform) and bob / pop (inner element, translate / scale) are on DIFFERENT elements and properties, so they never overwrite each other.
 // One requestAnimationFrame loop drives mouse + scroll parallax; it only touches transform.
 
-const SPARKS = [[6, 14, 14, 0], [18, 70, 10, 1.2], [31, 9, 12, 2.1], [47, 78, 9, .6], [58, 18, 11, 1.7], [66, 62, 13, 2.6], [78, 10, 10, .9], [88, 44, 14, 1.4], [93, 82, 9, 2.2], [12, 44, 9, 2.9]];
+const SPARKS = [[6, 14, 14, 0], [18, 70, 10, 1.2], [31, 9, 12, 2.1], [47, 78, 9, .6], [58, 18, 11, 1.7], [66, 62, 13, 2.6], [78, 10, 10, .9], [88, 44, 14, 1.4], [93, 82, 9, 2.2], [12, 44, 9, 2.9], [40, 40, 11, 1.9], [74, 28, 9, .3]];
+const HEARTS = [[8, 7, 0], [22, 9, 2.4], [38, 6, 4.6], [55, 10, 1.2], [70, 7, 3.4], [84, 9, 5.6]];
+const SHOOT = [[78, 8, 0], [58, 22, 3.2], [92, 34, 6]];
 
-function Word({ text }) {
-  return [...text].map((c, k) => <span key={k} className='hx-ch'>{c}</span>);
+function Word({ text, from }) {
+  return [...text].map((c, k) => <span key={k} className='hx-ch' style={{ '--k': from + k }}>{c}</span>);
 }
 
 function ChromeStar() {
@@ -76,7 +78,7 @@ function Win({ title, cls, pd, children }) {
 
 export default function CursorHero() {
   const ref = useRef(null);
-  const charms = Object.values(PRODUCT_IMAGES).map((a) => a[0]).filter(Boolean).slice(0, 3);
+  const charms = [...new Set([...Object.values(PRODUCT_IMAGES).map((a) => a[0]), ...ANY_PRODUCT_IMAGES, ...Object.values(COLLECTION_COVERS)])].filter(Boolean).slice(0, 3);
 
   useEffect(() => {
     const hero = ref.current;
@@ -135,6 +137,8 @@ export default function CursorHero() {
             <path d='M20 1c1.6 11 7.4 17.4 19 19-11.6 1.6-17.4 8-19 19-1.6-11-7.4-17.4-19-19C12.6 18.4 18.4 12 20 1z' fill='#fff' />
           </svg>
         ))}
+        {HEARTS.map(([l, s, d], i) => <span key={i} className='hy-rh' style={{ left: l + '%', fontSize: 10 + s + 'px', '--rd': d + 's' }}>♥</span>)}
+        {SHOOT.map(([l, t, d], i) => <span key={i} className='hy-shoot' style={{ left: l + '%', top: t + '%', '--sd': d + 's' }} />)}
       </div>
 
       <div className='hx-body'>
@@ -142,22 +146,21 @@ export default function CursorHero() {
         <div className='hx-copy' data-depth='16'>
           <p className='hx-hello'>heLLooOOOoooooo</p>
           <h1 className='hx-title' aria-label='WASSUP WASSUP WASSUP!!!'>
-            <span className='hx-l hx-l1' style={{ '--i': 0 }} aria-hidden='true'><Word text='WASSUP' /></span>
-            <span className='hx-l hx-l2' style={{ '--i': 1 }} aria-hidden='true'><Word text='WASSUP' /></span>
-            <span className='hx-l hx-l3' style={{ '--i': 2 }} aria-hidden='true'><Word text='WASSUP!!!' /></span>
+            <span className='hx-l hx-l1' style={{ '--i': 0 }} aria-hidden='true'><Word text='WASSUP' from={0} /></span>
+            <span className='hx-l hx-l2' style={{ '--i': 1 }} aria-hidden='true'><Word text='WASSUP' from={6} /></span>
+            <span className='hx-l hx-l3' style={{ '--i': 2 }} aria-hidden='true'><Word text='WASSUP!!!' from={12} /></span>
           </h1>
           <p className='hx-tag'>the internet's favourite nail addiction.</p>
           <div className='hx-cta'>
             <a className='btn pink big-btn' href='#collections'>Shop the press-ons</a>
             <a className='btn big-btn' href='#size'>Find your size</a>
-          </div>
-          <div className='hero-labels' aria-hidden='true'>
-            <span className='chip'>vol. 01</span>
+            <span className='chip' aria-hidden='true'>vol. 01</span>
           </div>
         </div>
 
         {/* phone column (38%): the phone + everything grouped around its corners */}
         <div className='hx-media'>
+          <span className='hy-halo' aria-hidden='true' />
           <div className='hx-pw' data-depth='16'>
             <div className='hx-rise'><div className='hx-tilt'><HeroReels /></div></div>
           </div>
