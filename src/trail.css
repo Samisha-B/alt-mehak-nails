@@ -1,0 +1,6 @@
+/* pink sparkle trail (replaces the grey cursor dot) */
+.sp-trail{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden}
+.sp-dot{position:absolute;left:0;top:0;margin:-7px 0 0 -7px;opacity:0;font-size:14px;line-height:1;color:#ff2e93;text-shadow:0 0 6px #fff;will-change:transform,opacity}
+.sp-dot.d1{color:#ff8fcb;font-size:11px}
+.sp-dot.d2{color:#ffb3da;font-size:17px}
+.cursor{display:none!important}

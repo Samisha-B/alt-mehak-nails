@@ -1,15 +1,16 @@
 /* HERO: a layered Y2K desktop.
-   BACK layer (clouds, grid floor, sparkles) moves ~8px, MIDDLE layer (headline + phone) ~16px, FRONT layer (chrome stars, pixel hearts, camera, holo CD,
-   popup window, buddy window, nail charms) ~35px with the mouse, and each layer travels at its own speed on scroll (see CursorHero.jsx).
-   Only transform and opacity are animated. The hero starts at y = 0 under the floating nav, is at least 100svh tall, and its bottom edge is a clip-path
-   tilted like the pink strip (-3deg) and running along the middle of it (strip centre = bottom of the content). --hx-ext is extra background
-   below it for that tilt, pulled back with a negative margin so nothing below moves.
-   Fonts: headline Anton, greeting Caveat, everything else Figtree. This file loads before styles.css, so rules that must beat .btn / .chip use .hx-hero. */
+   Layout: everything sits inside the same width as the navbar (max 1500px). Two columns: text 62% | phone 38%. The phone's right edge lines up with the navbar's right edge.
+   Layers: BACK (clouds, grid floor, sparkles) 8px, MIDDLE (headline, phone) 16px, FRONT (windows, CD, charms, stickers) 35px of mouse parallax; each layer has its own scroll speed.
+   Sticker rule: every sticker lives in a .hy-slot with a FIXED width; the outer slot takes the parallax (transform), the inner .hy-in takes pop (scale) + bob (translate);
+   svg / img inside are width:100%; height:auto, so nothing can blow up to its natural size.
+   The hero starts at y = 0 under the floating nav, is at least 100svh tall, and its bottom edge is a clip-path tilted like the pink strip (-3deg), running along the middle of it.
+   Load sequence (done by ~1.5s): WASSUPs slam in 150ms apart, the phone slides up, then windows and stickers pop in.
+   Fonts: headline Anton, greeting Caveat, everything else Figtree. Loads before styles.css, so rules that must beat .btn / .chip use .hx-hero. */
 
 :root{--rb-drop:0px;--hx-tilt:calc(50vw * .0524);--hx-ext:calc(var(--hx-tilt) + 8px)}
 
 .hx-hero{position:relative;z-index:2;isolation:isolate;overflow:hidden;display:grid;min-height:calc(100svh + var(--hx-ext));margin:0 0 calc(-1 * var(--hx-ext));padding:var(--nav-h,64px) 0 var(--hx-ext);
-  grid-template-columns:minmax(var(--gutter,1.25rem),1fr) minmax(0,var(--maxw,1200px)) minmax(var(--gutter,1.25rem),1fr);
+  grid-template-columns:minmax(var(--gutter,1.25rem),1fr) minmax(0,1500px) minmax(var(--gutter,1.25rem),1fr);
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--hx-ext) - var(--hx-tilt)),0 calc(100% - var(--hx-ext) + var(--hx-tilt)));
   background:linear-gradient(to bottom,#c9f6f3 0%,#8fecea 45%,#62E6DF 100%);
   font-family:'Figtree',var(--body),system-ui,sans-serif}
@@ -24,17 +25,17 @@
 .hy-floor{position:absolute;left:-10%;right:-10%;bottom:calc(var(--hx-ext) + 20px);height:34%;transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;
   background-image:linear-gradient(rgba(255,255,255,.7) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.7) 2px,transparent 2px);background-size:64px 64px;
   -webkit-mask-image:linear-gradient(to top,#000 0,transparent 100%);mask-image:linear-gradient(to top,#000 0,transparent 100%)}
-.hy-spark{position:absolute;opacity:.85;animation:hyTwinkle 3.2s ease-in-out infinite;animation-delay:var(--td,0s)}
+.hy-spark{position:absolute;width:12px;height:12px;opacity:.85;animation:hyTwinkle 3.2s ease-in-out infinite;animation-delay:var(--td,0s)}
 
-/* ---------- layout ---------- */
-.hx-body{position:relative;z-index:1;grid-column:2 / 4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:24px;align-items:center;padding:28px 24px calc(48px + 2.7vw + 24px) 0}
+/* ---------- layout: text 62% | phone 38% ---------- */
+.hx-body{position:relative;z-index:1;grid-column:2;display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);column-gap:24px;align-items:center;padding:40px 0 calc(48px + 2.7vw + 24px)}
 .hx-copy{position:relative;z-index:3;justify-self:start;min-width:0;text-align:left;padding-block:clamp(.5rem,1.6svh,1.2rem);will-change:transform}
 .hx-hello{display:block;position:relative;z-index:2;margin:0 0 1.15rem;font-family:'Caveat',cursive;font-weight:700;font-size:clamp(1.6rem,min(2.8vw,4.6svh),2.4rem);line-height:1;color:#ff2e93}
 
-/* HEADLINE: the star. Tilted, staggered stack with offset shadows; letters jiggle on hover; the three lines slam in one by one on load. */
+/* HEADLINE (size, colours, fonts unchanged) */
 .hx-title{margin:0;display:grid;justify-items:start;font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.82;
   font-size:clamp(5rem,min(12vw,22vh),15rem);rotate:-3deg;transform-origin:left center}
-.hx-l{display:block;white-space:nowrap;paint-order:stroke fill;animation:hySlam .8s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(.15s + var(--i,0) * .24s)}
+.hx-l{display:block;white-space:nowrap;paint-order:stroke fill;animation:hySlam .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * .15s)}
 .hx-ch{display:inline-block;transform-origin:50% 85%}
 .hx-ch:hover{animation:hyJig .5s ease}
 .hx-l1{color:#ff2e93;-webkit-text-stroke:2px #111;text-shadow:.045em .05em 0 #111}
@@ -49,7 +50,6 @@
 .hx-hero .hx-cta .btn.pink{min-width:12.5rem;box-shadow:0 5px 0 #111,inset 0 2px 0 rgba(255,255,255,.55)}
 .hx-hero .hero-labels{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .hx-hero .chip{font:700 .7rem/1 'Figtree',sans-serif;letter-spacing:.06em;padding:.45rem .8rem;color:#06303a;background:rgba(255,255,255,.78);border:1.5px solid rgba(6,48,58,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
-.hx-hero .chip .dot{background:#ff2e93}
 
 @media (max-height:760px) and (min-width:900px){
   .hx-hero .hx-tag{margin-top:16px}
@@ -57,93 +57,95 @@
   .hx-hero .hero-labels{margin-top:10px}
 }
 
-/* ---------- phone column ---------- */
-.hx-media{position:relative;z-index:2;align-self:center}
-.hx-pw{perspective:900px;will-change:transform}
-.hx-tilt{transform-style:preserve-3d;will-change:transform}
+/* ---------- phone column: the phone + the group around its corners ---------- */
+.hx-media{position:relative;z-index:2;justify-self:end;align-self:center;width:max-content;margin-right:14px}
+.hx-pw{position:relative;z-index:1;will-change:transform}
+.hx-rise{animation:hyRise .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:.45s}
+.hx-tilt{transform:rotate(3deg);transform-style:preserve-3d;will-change:transform}
 
-/* ---------- FRONT layer ---------- */
-.hy-f{will-change:transform}
-.hx-hero .yx-sticker{position:relative;width:var(--w);top:auto;left:auto;right:auto;bottom:auto;animation:none}
-.hs{position:absolute;z-index:4;pointer-events:none;animation:hyPop .55s cubic-bezier(.34,1.56,.64,1) both,yxBob var(--bd,4.5s) ease-in-out infinite;animation-delay:calc(1.05s + var(--pd,0) * .12s),var(--dl,0s)}
-.hs-a{top:-2%;left:-26%}
-.hs-b{top:30%;left:-20%}
-.hs-c{top:-3%;right:-16%}
-.hs-d{bottom:4%;right:-34%}
-.hs-e{bottom:-3%;left:-14%}
-.hy-cstar{display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
-.hy-cstar.big{width:clamp(44px,4.4vw,72px)}
-.hy-cstar.small{width:clamp(28px,2.6vw,42px)}
+/* every sticker / window sits in a fixed-width slot */
+.hy-slot{position:absolute;z-index:4;pointer-events:none;width:var(--w,60px);will-change:transform}
+.hy-in{animation:hyPop .32s cubic-bezier(.34,1.56,.64,1) both,hyBob var(--bd,5s) ease-in-out infinite;animation-delay:calc(.85s + var(--pd,0) * .045s),calc(1.3s + var(--dl,0s))}
+.hy-slot svg,.hy-slot img{display:block;width:100%;height:auto;max-width:none}
+.hx-hero .hy-slot .yx-sticker{position:static;width:100%;animation:none}
+.hx-hero .hy-slot .yx-sticker .deco{width:100%!important}
 
-.hx-gap{position:relative;align-self:stretch;min-width:0}
-.hy-win{position:absolute;pointer-events:auto;background:#F7F5EC;border:2px solid #111;border-radius:10px;box-shadow:4px 4px 0 #111;overflow:hidden;font-family:'Figtree',sans-serif;z-index:5;animation:hyPop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(1.05s + var(--pd,0) * .12s);will-change:transform}
-.hy-bar{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:linear-gradient(90deg,#ff2e93,#ff9ed0 50%,#62E6DF);border-bottom:2px solid #111;color:#fff;font:700 .72rem 'Figtree',sans-serif;letter-spacing:.03em;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+/* windows */
+.hy-win{width:100%;pointer-events:auto;background:#F7F5EC;border:2px solid #111;border-radius:10px;box-shadow:4px 4px 0 #111;overflow:hidden;animation:hyPop .32s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(.85s + var(--pd,0) * .045s)}
+.hy-bar{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;background:linear-gradient(90deg,#ff2e93,#ff9ed0 50%,#62E6DF);border-bottom:2px solid #111;color:#fff;font:700 .72rem 'Figtree',sans-serif;letter-spacing:.03em;text-shadow:0 1px 0 rgba(0,0,0,.35);cursor:grab;touch-action:none}
+.hy-bar:active{cursor:grabbing}
 .hy-bar b{flex:1;font-weight:700}
-.hy-pop .hy-bar{cursor:grab;touch-action:none}
-.hy-pop .hy-bar:active{cursor:grabbing}
-.hy-x{width:20px;height:20px;padding:0;border:2px solid #111;border-radius:4px;background:#F7F5EC;color:#111;font:700 .95rem/1 'Figtree',sans-serif;cursor:pointer}
+.hy-btn{width:20px;height:20px;padding:0;border:2px solid #111;border-radius:4px;background:#F7F5EC;color:#111;font:700 .9rem/1 'Figtree',sans-serif;cursor:pointer}
+.hy-btn:hover{background:#A4E9EF}
 .hy-x:hover{background:#ff2e93;color:#fff}
 .hy-msg{margin:0;padding:.65rem .8rem .8rem;font:500 .85rem/1.35 'Figtree',sans-serif;color:#06303a}
 .hy-msg strong{color:#ff2e93;font-weight:700}
-.hy-pop{left:0;top:4%;width:min(100%,250px)}
-.hy-buddy{left:10%;top:64%;width:min(80%,190px)}
-.hy-row{margin:0;padding:.55rem .8rem .65rem;display:flex;align-items:center;gap:.5rem;font:400 1.15rem/1 var(--mono);color:#06303a}
-.hy-row em{font-style:normal;margin-left:auto;color:#0f6b83;font-size:1rem}
-.hy-dot{width:10px;height:10px;border-radius:50%;background:#62E6DF;border:2px solid #111;animation:hyTwinkle 2s ease-in-out infinite}
+.hy-row{margin:0;padding:.6rem .8rem .7rem;display:flex;align-items:center;gap:.55rem;font:600 .95rem/1 var(--body);color:#06303a;white-space:nowrap}
+.hy-name{white-space:nowrap}
+.hy-row em{font-style:normal;margin-left:auto;color:#0f6b83;font-size:.8rem;font-weight:500}
+.hy-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#35d46b;border:2px solid #111;animation:hyBlink 1.1s steps(2,jump-none) infinite}
 
-/* holographic CD */
-.hy-cd{position:absolute;left:34%;top:36%;width:clamp(70px,7vw,104px);aspect-ratio:1;pointer-events:none;z-index:4;animation:hyPop .55s cubic-bezier(.34,1.56,.64,1) both,yxBob var(--bd,5s) ease-in-out infinite;animation-delay:calc(1.05s + var(--pd,0) * .12s),var(--dl,0s)}
-.hy-disc{position:absolute;inset:0;border-radius:50%;border:2px solid #111;box-shadow:0 8px 14px rgba(0,0,0,.25);animation:hySpin 7s linear infinite;
+/* group around the phone (positions are relative to the phone's box) */
+.s-inbox{--w:230px;right:calc(100% - 40px);top:20px}
+.s-buddy{--w:220px;right:calc(100% - 40px);bottom:30px}
+.s-cd{--w:110px;right:calc(100% - 55px);top:38%;z-index:0;pointer-events:none}
+.s-heart{--w:56px;right:-40px;top:-22px}
+.s-cam{--w:90px;right:-58px;bottom:-52px}
+.s-starA{--w:44px;left:30%;top:-34px}
+.s-starB{--w:28px;left:calc(100% - 8px);top:42%}
+.s-ch1{--w:60px;right:calc(100% + 4px);top:64%}
+.s-ch2{--w:60px;left:calc(100% - 6px);top:24%}
+.s-ch3{--w:60px;left:calc(100% - 6px);top:56%}
+
+/* holographic CD: conic gradient + shine, slow spin, faster on hover */
+.hy-cd{position:relative;width:100%;aspect-ratio:1;pointer-events:auto}
+.hy-disc{position:absolute;inset:0;border-radius:50%;border:2px solid #111;box-shadow:0 8px 14px rgba(0,0,0,.25);animation:hySpin 16s linear infinite;
   background:radial-gradient(circle,#F7F5EC 0 11%,#111 11.5% 13%,transparent 13.5%),conic-gradient(from 0deg,#ff9ed0,#fff,#62E6DF,#c8dce1,#ff8fcb,#fff,#a4e9ef,#ffd0ea,#ff9ed0);
   -webkit-mask-image:radial-gradient(circle,transparent 0 11%,#000 11.5%);mask-image:radial-gradient(circle,transparent 0 11%,#000 11.5%)}
-.hy-cd::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 48%,transparent 60%);pointer-events:none}
+.hy-cd:hover .hy-disc{animation-duration:3s}
+.hy-cd::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.8) 48%,transparent 62%);pointer-events:none}
 
-/* nail charms: chrome-framed press-on photos on a little jump ring */
-.hy-charm{position:absolute;width:var(--s,54px);aspect-ratio:3/4;pointer-events:none;z-index:4;rotate:var(--r,0deg);animation:hyPop .55s cubic-bezier(.34,1.56,.64,1) both,yxBob var(--bd,5s) ease-in-out infinite;animation-delay:calc(1.05s + var(--pd,0) * .12s),var(--dl,0s)}
-.hy-charm::before{content:'';position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;border:3px solid #c8dce1;border-radius:50%;box-shadow:0 0 0 1px #111}
-.hy-charm-in{position:absolute;inset:0;padding:3px;border-radius:50% 50% 44% 44% / 62% 62% 38% 38%;background:var(--chromeg);border:2px solid #111;box-shadow:0 8px 14px rgba(0,0,0,.28)}
-.hy-charm-in img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.hy-charm.ch1{left:6%;top:30%;--s:clamp(42px,4.2vw,62px);--r:-10deg}
-.hy-charm.ch2{left:66%;top:56%;--s:clamp(38px,3.8vw,56px);--r:12deg}
-.hy-charm.ch3{left:14%;top:84%;--s:clamp(36px,3.6vw,52px);--r:-4deg}
-
-/* sparkle trail */
-.hy-trail{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-.hy-t{position:absolute;left:0;top:0;margin:-7px 0 0 -7px;opacity:0;font-size:14px;line-height:1;color:#fff;text-shadow:0 0 6px #ff2e93;will-change:transform,opacity}
-.hy-t.t1{color:#ffd0ea;font-size:11px}
-.hy-t.t2{color:#62E6DF;font-size:16px;text-shadow:0 0 6px #fff}
+/* press-on nail charms (60px) */
+.hy-charm{display:block;position:relative;width:100%;aspect-ratio:3/4;padding:3px;border-radius:50% 50% 44% 44% / 62% 62% 38% 38%;background:var(--chromeg);border:2px solid #111;box-shadow:0 8px 14px rgba(0,0,0,.28)}
+.hy-charm::before{content:'';position:absolute;left:50%;top:-10px;width:14px;height:14px;margin-left:-7px;border:3px solid #c8dce1;border-radius:50%;box-shadow:0 0 0 1px #111}
+.hy-charm img{height:100%;object-fit:cover;border-radius:inherit}
+.s-ch1 .hy-charm{rotate:-10deg}.s-ch2 .hy-charm{rotate:12deg}.s-ch3 .hy-charm{rotate:-4deg}
+.hy-cstar{display:block}
 
 /* ---------- motion ---------- */
 @keyframes hySlam{0%{opacity:0;transform:translateY(-170px) scale(1.5)}55%{opacity:1;transform:translateY(0) scale(.94)}72%{transform:translateY(-14px) scale(1.03)}86%{transform:translateY(0) scale(.99)}100%{opacity:1;transform:none}}
-@keyframes hyPop{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+@keyframes hyRise{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:none}}
+@keyframes hyPop{0%{opacity:0;scale:.2}60%{opacity:1;scale:1.12}80%{scale:.96}100%{opacity:1;scale:1}}
+@keyframes hyBob{50%{translate:0 -8px}}
 @keyframes hyJig{0%{transform:none}25%{transform:translateY(-9px) rotate(-7deg)}50%{transform:translateY(3px) rotate(6deg)}75%{transform:translateY(-3px) rotate(-3deg)}100%{transform:none}}
 @keyframes hySpin{to{rotate:360deg}}
+@keyframes hyBlink{50%{opacity:.2}}
 @keyframes hyTwinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
 
-/* the strips: centred on the hero / next-section join (centre = bottom of the content); the next section starts below them */
+/* the strips: centred on the hero / next-section join; the next section starts below them */
 .yx-cross .yx-rband{top:var(--rb-drop)}
 main > .yx-cross + .section{padding-top:max(clamp(4rem,9vw,7rem),calc(var(--rb-drop) + 48px + 2.7vw + 2.5rem))}
 
-/* medium screens: no middle column (popup / CD / charms / buddy hidden) */
+/* tablets: the windows, CD and charms would hit the headline, so only the phone and a few stickers stay */
 @media (max-width:1099px){
-  .hx-gap{display:none}
+  .s-inbox,.s-buddy,.s-cd,.s-ch1,.s-ch2,.s-ch3,.s-starA{display:none}
 }
 
-/* mobile / small tablet: copy first, then the phone; fewer stickers, no mouse effects */
+/* mobile: headline, buttons, then phone. Only the inbox window, the CD and 2 small stickers. */
 @media (max-width:899px){
   .hx-hero{grid-template-columns:var(--gutter,1.25rem) minmax(0,1fr) var(--gutter,1.25rem)}
-  .hx-body{grid-column:2;grid-template-columns:minmax(0,1fr);row-gap:1.75rem;padding:clamp(1.25rem,5vw,2rem) 0 calc(48px + 2.7vw + 20px)}
+  .hx-body{grid-template-columns:minmax(0,1fr);row-gap:76px;padding:clamp(1.25rem,5vw,2rem) 0 calc(48px + 2.7vw + 20px)}
   .hx-copy{padding-block:0}
-  .hx-media{justify-self:center}
-  .hs-b,.hs-e,.hs-c{display:none}
-  .hs-a{left:-12%;top:-4%}
-  .hs-d{right:-14%;width:56px}
-  .hy-trail{display:none}
+  .hx-media{justify-self:center;margin-right:0}
+  .s-buddy,.s-cam,.s-ch1,.s-ch2,.s-ch3,.s-starA{display:none}
+  .s-inbox{display:block;--w:190px;right:auto;left:50%;margin-left:-95px;top:auto;bottom:calc(100% - 26px)}
+  .s-cd{display:block;--w:84px;right:calc(100% - 42px);top:40%}
+  .s-heart{--w:48px;right:-26px;top:-22px}
+  .s-starB{display:block;--w:30px;left:auto;right:calc(100% - 4px);top:68%}
 }
 @media (max-width:360px){.hx-title{font-size:4.2rem}}
 @media (max-width:420px){.hx-hero .hx-cta .btn,.hx-hero .hx-cta .btn.pink{flex:1 1 100%;min-width:0}}
 
 @media (prefers-reduced-motion:reduce){
   .hx-hero *,.hx-hero *::before,.hx-hero *::after{animation:none!important;transition:none!important}
-  .hy-trail{display:none}
 }

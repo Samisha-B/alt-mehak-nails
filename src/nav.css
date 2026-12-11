@@ -1,10 +1,11 @@
 /* NAV: a floating rounded pill, solid cream, drawn like the buttons: 2px black border and a small solid black offset shadow.
    Cream #FFF8F0 at 92% with a light blur, so it never picks up the aqua or pink behind it, and it looks the same at every scroll position.
-   The logo is shown exactly as the original file; links are black. Loaded last, so it replaces the dark nav in styles.css and glass.css. */
+   The logo is shown exactly as the original file; links are black. Max width 1500px, the same width the hero content uses.
+   Loaded last, so it replaces the dark nav in styles.css and glass.css. */
 
 main#top:not(:has(.hx-hero)){padding-top:var(--nav-h)}
 
-.nav{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:100;width:min(1200px,calc(100% - 2 * var(--gutter,1.25rem)));height:58px;padding-inline:1.25rem 1rem;border-radius:999px;
+.nav{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:100;width:min(1500px,calc(100% - 2 * var(--gutter,1.25rem)));height:58px;padding-inline:1.25rem 1rem;border-radius:999px;
   background:rgba(255,248,240,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   border:2px solid #111;box-shadow:4px 4px 0 #111;
   color:#111;font-family:'Figtree',var(--body),system-ui,sans-serif}

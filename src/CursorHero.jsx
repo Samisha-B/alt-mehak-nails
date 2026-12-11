@@ -6,21 +6,21 @@ import './herochar.css';
 
 // Layered Y2K desktop hero.
 //   back   (data-depth 8)  : clouds, grid floor, sparkles
-//   middle (data-depth 16) : headline block and the reel phone (the phone also tilts in 3D toward the cursor)
-//   front  (data-depth 35) : chrome stars, pixel hearts, camera, holographic CD, popup window, buddy window, nail charms
-// Mouse parallax + scroll parallax + the sparkle trail run in ONE requestAnimationFrame loop and only touch transform / opacity.
+//   middle (data-depth 16) : headline block and the reel phone (the phone sits at 3deg and tilts up to 6deg toward the cursor)
+//   front  (data-depth 35) : windows, CD, charms, stickers
+// Parallax (outer wrapper, transform) and bob / pop (inner element, translate / scale) are on DIFFERENT elements and properties, so they never overwrite each other.
+// One requestAnimationFrame loop drives mouse + scroll parallax; it only touches transform.
 
 const SPARKS = [[6, 14, 14, 0], [18, 70, 10, 1.2], [31, 9, 12, 2.1], [47, 78, 9, .6], [58, 18, 11, 1.7], [66, 62, 13, 2.6], [78, 10, 10, .9], [88, 44, 14, 1.4], [93, 82, 9, 2.2], [12, 44, 9, 2.9]];
-const TRAIL = 14;
 
 function Word({ text }) {
   return [...text].map((c, k) => <span key={k} className='hx-ch'>{c}</span>);
 }
 
-function ChromeStar({ className }) {
+function ChromeStar() {
   const id = 'cs' + useId().replace(/:/g, '');
   return (
-    <svg className={'hy-cstar ' + className} viewBox='0 0 40 40' aria-hidden='true'>
+    <svg viewBox='0 0 40 40' aria-hidden='true'>
       <defs>
         <linearGradient id={id} x1='0' y1='0' x2='1' y2='1'>
           <stop offset='0' stopColor='#ffffff' /><stop offset='.35' stopColor='#c8dce1' /><stop offset='.55' stopColor='#8fa6b0' /><stop offset='.8' stopColor='#e9f2f5' /><stop offset='1' stopColor='#ffffff' />
@@ -32,9 +32,19 @@ function ChromeStar({ className }) {
   );
 }
 
-// Draggable retro popup. The title bar drags it; the x closes it.
-function Popup() {
+// Outer slot = position + parallax. Inner = pop-in + bob. Width is fixed in CSS (--w) and the svg / img inside is width:100%; height:auto.
+function Slot({ cls, pd = 0, bd = '5s', dl = '0s', children }) {
+  return (
+    <div className={'hy-slot ' + cls} data-depth='35' style={{ '--pd': pd, '--bd': bd, '--dl': dl }} aria-hidden='true'>
+      <div className='hy-in'>{children}</div>
+    </div>
+  );
+}
+
+// Retro window: gradient title bar, minimise + close, draggable by the title bar, pops in with a small bounce.
+function Win({ title, cls, pd, children }) {
   const [open, setOpen] = useState(true);
+  const [mini, setMini] = useState(false);
   const el = useRef(null);
   const pos = useRef({ x: 0, y: 0 });
   const drag = useRef(null);
@@ -51,19 +61,21 @@ function Popup() {
   };
   const up = () => { drag.current = null; };
   return (
-    <div className='hy-win hy-pop' data-depth='35' ref={el} style={{ '--pd': 5 }} role='dialog' aria-label='New message from Alt Mehak'>
-      <div className='hy-bar' onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <b>inbox.exe</b>
-        <button type='button' className='hy-x' aria-label='Close message' onClick={() => setOpen(false)}>×</button>
+    <div className={'hy-slot ' + cls} data-depth='35' style={{ '--pd': pd }}>
+      <div className='hy-win' ref={el} role='dialog' aria-label={title}>
+        <div className='hy-bar' onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <b>{title}</b>
+          <button type='button' className='hy-btn' aria-label={mini ? 'Restore window' : 'Minimise window'} onClick={() => setMini((m) => !m)}>–</button>
+          <button type='button' className='hy-btn hy-x' aria-label='Close window' onClick={() => setOpen(false)}>×</button>
+        </div>
+        {!mini && <div className='hy-wbody'>{children}</div>}
       </div>
-      <p className='hy-msg'>new message from alt mehak: <strong>ur nails miss u</strong></p>
     </div>
   );
 }
 
 export default function CursorHero() {
   const ref = useRef(null);
-  const trail = useRef(null);
   const charms = Object.values(PRODUCT_IMAGES).map((a) => a[0]).filter(Boolean).slice(0, 3);
 
   useEffect(() => {
@@ -73,52 +85,33 @@ export default function CursorHero() {
     const fine = window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 900;
     const layers = Array.from(hero.querySelectorAll('[data-depth]')).map((el) => ({ el, d: +el.dataset.depth }));
     const tilt = hero.querySelector('.hx-tilt');
-    const dots = trail.current ? Array.from(trail.current.children) : [];
-    let tx = 0, ty = 0, cx = 0, cy = 0, sy = 0, raf = 0, dirty = true, vis = true, pi = 0;
-    let mouse = null, lastSpawn = 0, lastX = -999, lastY = -999;
-    const k = (d) => 0.3 - 0.01 * d; // different scroll speed per layer: back lags, middle lags less, front runs ahead
+    let tx = 0, ty = 0, cx = 0, cy = 0, sy = 0, raf = 0, dirty = true, vis = true;
+    const k = (d) => 0.3 - 0.01 * d; // each layer travels at its own speed on scroll
 
     const apply = () => {
       layers.forEach(({ el, d }) => {
         el.style.transform = 'translate3d(' + (-cx * d).toFixed(2) + 'px,' + (-cy * d + sy * k(d)).toFixed(2) + 'px,0)';
       });
-      if (tilt) tilt.style.transform = 'rotateX(' + (cy * -6).toFixed(2) + 'deg) rotateY(' + (cx * 8).toFixed(2) + 'deg)';
+      if (tilt) tilt.style.transform = 'rotate(3deg) rotateX(' + (cy * -6).toFixed(2) + 'deg) rotateY(' + (cx * 6).toFixed(2) + 'deg)';
     };
     const onScroll = () => { sy = Math.min(window.scrollY, hero.offsetHeight); dirty = true; };
     const onMove = (e) => {
       const r = hero.getBoundingClientRect();
-      mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
-      tx = (mouse.x / r.width) * 2 - 1;
-      ty = (mouse.y / r.height) * 2 - 1;
+      tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ty = ((e.clientY - r.top) / r.height) * 2 - 1;
     };
-    const onLeave = () => { tx = 0; ty = 0; mouse = null; };
-    const spawn = (x, y) => {
-      const el = dots[pi++ % dots.length];
-      if (!el || !el.animate) return;
-      el.getAnimations().forEach((a) => a.cancel());
-      const dx = (Math.random() - 0.5) * 30;
-      el.animate(
-        [
-          { transform: 'translate3d(' + x + 'px,' + y + 'px,0) scale(.3) rotate(0deg)', opacity: 1 },
-          { transform: 'translate3d(' + (x + dx) + 'px,' + (y + 26) + 'px,0) scale(1) rotate(90deg)', opacity: 0 },
-        ],
-        { duration: 650, easing: 'ease-out' }
-      );
-    };
+    const onLeave = () => { tx = 0; ty = 0; };
     const io = new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis) dirty = true; });
     io.observe(hero);
     window.addEventListener('scroll', onScroll, { passive: true });
     if (fine) { hero.addEventListener('pointermove', onMove, { passive: true }); hero.addEventListener('pointerleave', onLeave); }
     onScroll();
 
-    const loop = (t) => {
+    const loop = () => {
       raf = requestAnimationFrame(loop);
       if (!vis) return;
-      if (fine) { cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08; }
+      if (fine) { cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07; }
       if (dirty || Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) { apply(); dirty = false; }
-      if (fine && mouse && t - lastSpawn > 55 && Math.hypot(mouse.x - lastX, mouse.y - lastY) > 14) {
-        spawn(mouse.x, mouse.y); lastSpawn = t; lastX = mouse.x; lastY = mouse.y;
-      }
     };
     raf = requestAnimationFrame(loop);
 
@@ -145,7 +138,7 @@ export default function CursorHero() {
       </div>
 
       <div className='hx-body'>
-        {/* MIDDLE layer: headline block */}
+        {/* MIDDLE layer: headline block (62%) */}
         <div className='hx-copy' data-depth='16'>
           <p className='hx-hello'>heLLooOOOoooooo</p>
           <h1 className='hx-title' aria-label='WASSUP WASSUP WASSUP!!!'>
@@ -159,39 +152,33 @@ export default function CursorHero() {
             <a className='btn big-btn' href='#size'>Find your size</a>
           </div>
           <div className='hero-labels' aria-hidden='true'>
-            <span className='chip'><i className='dot' /> ALT MEHAK IS ONLINE</span>
             <span className='chip'>vol. 01</span>
           </div>
         </div>
 
-        {/* FRONT layer, middle column: Y2K components between the headline and the phone */}
-        <div className='hx-gap'>
-          <Popup />
-          <div className='hy-f hy-cd' data-depth='35' style={{ '--pd': 7, '--bd': '5.2s', '--dl': '-1s' }} aria-hidden='true'>
-            <span className='hy-disc' />
-          </div>
-          {charms[0] && <div className='hy-f hy-charm ch1' data-depth='35' style={{ '--pd': 8, '--bd': '4.6s', '--dl': '-.6s' }} aria-hidden='true'><span className='hy-charm-in'><img src={charms[0]} alt='' loading='lazy' /></span></div>}
-          {charms[1] && <div className='hy-f hy-charm ch2' data-depth='35' style={{ '--pd': 9, '--bd': '5.8s', '--dl': '-2.2s' }} aria-hidden='true'><span className='hy-charm-in'><img src={charms[1]} alt='' loading='lazy' /></span></div>}
-          {charms[2] && <div className='hy-f hy-charm ch3' data-depth='35' style={{ '--pd': 10, '--bd': '4.2s', '--dl': '-1.4s' }} aria-hidden='true'><span className='hy-charm-in'><img src={charms[2]} alt='' loading='lazy' /></span></div>}
-          <div className='hy-win hy-buddy' data-depth='35' style={{ '--pd': 6 }} aria-hidden='true'>
-            <div className='hy-bar'><b>buddies</b></div>
-            <p className='hy-row'><i className='hy-dot' /> alt mehak <em>online</em></p>
-          </div>
-        </div>
-
-        {/* MIDDLE layer: the reel phone (tilts toward the cursor) + FRONT layer stickers around it */}
+        {/* phone column (38%): the phone + everything grouped around its corners */}
         <div className='hx-media'>
-          <div className='hx-pw' data-depth='16'><div className='hx-tilt'><HeroReels /></div></div>
-          <span className='hy-f hs hs-a' data-depth='35' style={{ '--pd': 1, '--bd': '4.8s', '--dl': '-.4s' }}><ChromeStar className='big' /></span>
-          <span className='hy-f hs hs-b' data-depth='35' style={{ '--pd': 2, '--bd': '5.6s', '--dl': '-2s' }}><ChromeStar className='small' /></span>
-          <span className='hy-f hs hs-c' data-depth='35' style={{ '--pd': 3, '--bd': '4.4s', '--dl': '-1.1s' }}><Sticker kind='heart' r={10} w={44} /></span>
-          <span className='hy-f hs hs-d' data-depth='35' style={{ '--pd': 4, '--bd': '6s', '--dl': '-3s' }}><Sticker kind='digicam' r={-8} w={92} /></span>
-          <span className='hy-f hs hs-e' data-depth='35' style={{ '--pd': 4, '--bd': '5s', '--dl': '-1.8s' }}><Sticker kind='heart' r={-12} w={34} /></span>
-        </div>
-      </div>
+          <div className='hx-pw' data-depth='16'>
+            <div className='hx-rise'><div className='hx-tilt'><HeroReels /></div></div>
+          </div>
 
-      <div className='hy-trail' ref={trail} aria-hidden='true'>
-        {Array.from({ length: TRAIL }, (_, i) => <span key={i} className={'hy-t t' + (i % 3)}>✦</span>)}
+          <Win title='inbox.exe' cls='s-inbox' pd={0}>
+            <p className='hy-msg'>new message from alt mehak: <strong>ur nails miss u</strong></p>
+          </Win>
+          <Win title='buddies' cls='s-buddy' pd={1}>
+            <p className='hy-row'><i className='hy-dot' /><span className='hy-name'>alt mehak</span><em>online</em></p>
+          </Win>
+
+          <Slot cls='s-cd' pd={2} bd='6s' dl='-1s'><div className='hy-cd'><span className='hy-disc' /></div></Slot>
+          {charms[0] && <Slot cls='s-ch1' pd={3} bd='4.6s' dl='-.6s'><span className='hy-charm'><img src={charms[0]} alt='' loading='lazy' /></span></Slot>}
+          {charms[1] && <Slot cls='s-ch2' pd={4} bd='5.8s' dl='-2.2s'><span className='hy-charm'><img src={charms[1]} alt='' loading='lazy' /></span></Slot>}
+          {charms[2] && <Slot cls='s-ch3' pd={5} bd='4.2s' dl='-1.4s'><span className='hy-charm'><img src={charms[2]} alt='' loading='lazy' /></span></Slot>}
+
+          <Slot cls='s-heart' pd={6} bd='4.4s' dl='-1.1s'><Sticker kind='heart' r={10} w={56} /></Slot>
+          <Slot cls='s-cam' pd={7} bd='6.2s' dl='-3s'><Sticker kind='digicam' r={-8} w={90} /></Slot>
+          <Slot cls='s-starA' pd={8} bd='4.8s' dl='-.4s'><ChromeStar /></Slot>
+          <Slot cls='s-starB' pd={8} bd='5.6s' dl='-2s'><ChromeStar /></Slot>
+        </div>
       </div>
     </section>
   );

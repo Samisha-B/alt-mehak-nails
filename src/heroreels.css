@@ -1,9 +1,9 @@
 /* HERO REELS: a vertical, Instagram-style feed inside a phone frame, beside the headline.
    One 9:16 reel is shown with the top of the next one peeking below. Every few seconds the feed slides up by one reel; it loops forever.
    It pauses on hover and while dragging, can be dragged / swiped up or down, and a click opens the reel in a player.
-   The phone is sized from the viewport height so it always sits fully below the floating nav. */
+   The phone's total height is min(72svh, 720px); the reel width follows from it (9:16). */
 
-.hx-hero .hr-phone{--cw:clamp(180px,calc((100svh - 340px) * 9 / 16),340px);--ch:calc(var(--cw) * 16 / 9);--gap:14px;--peek:64px;position:relative;width:calc(var(--cw) + 22px);padding:8px;border:3px solid #111;border-radius:34px;background:#111;box-shadow:8px 8px 0 #ff2e93;touch-action:pan-x;user-select:none;-webkit-user-select:none;cursor:grab}
+.hx-hero .hr-phone{--H:min(72svh,720px);--peek:64px;--ch:max(260px,calc(var(--H) - var(--peek) - 22px));--cw:calc(var(--ch) * 9 / 16);--gap:14px;position:relative;width:calc(var(--cw) + 22px);padding:8px;border:3px solid #111;border-radius:34px;background:#111;box-shadow:8px 8px 0 #ff2e93;touch-action:pan-x;user-select:none;-webkit-user-select:none;cursor:grab}
 .hx-hero .hr-phone:active{cursor:grabbing}
 .hx-hero .hr-view{width:var(--cw);height:calc(var(--ch) + var(--peek));overflow:hidden;border-radius:26px;background:#111}
 .hx-hero .hr-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--gap);transform:translateY(calc(var(--i) * -1 * (var(--ch) + var(--gap))));transition:transform .8s cubic-bezier(.22,.8,.2,1)}
@@ -19,6 +19,6 @@
 .hx-hero .hr-rail svg{width:26px;height:26px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 
 @media (max-width:899px){
-  .hx-hero .hr-phone{--cw:min(64vw,250px);--peek:48px}
+  .hx-hero .hr-phone{--cw:min(64vw,250px);--ch:calc(var(--cw) * 16 / 9);--peek:48px}
 }
 @media (prefers-reduced-motion:reduce){.hx-hero .hr-track,.hx-hero .hr-card{transition:none}}
