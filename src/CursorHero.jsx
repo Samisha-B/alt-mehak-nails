@@ -1,13 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Sticker from './Stickers.jsx';
 import HeroReels from './HeroReels.jsx';
-import { PRODUCT_IMAGES, ANY_PRODUCT_IMAGES, COLLECTION_COVERS } from './media.js';
 import './herochar.css';
 
 // Layered Y2K desktop hero.
 //   back   (data-depth 8)  : clouds, grid floor, twinkling sparkles, rising hearts, shooting stars
 //   middle (data-depth 16) : headline block and the reel phone (the phone sits at 3deg and tilts up to 6deg toward the cursor)
-//   front  (data-depth 35) : windows, CD, charms, stickers
+//   front  (data-depth 35) : windows, CD, stickers
 // Parallax (outer wrapper, transform) and bob / pop (inner element, translate / scale) are on DIFFERENT elements and properties, so they never overwrite each other.
 // One requestAnimationFrame loop drives mouse + scroll parallax; it only touches transform.
 
@@ -78,7 +77,6 @@ function Win({ title, cls, pd, children }) {
 
 export default function CursorHero() {
   const ref = useRef(null);
-  const charms = [...new Set([...Object.values(PRODUCT_IMAGES).map((a) => a[0]), ...ANY_PRODUCT_IMAGES, ...Object.values(COLLECTION_COVERS)])].filter(Boolean).slice(0, 3);
 
   useEffect(() => {
     const hero = ref.current;
@@ -173,9 +171,6 @@ export default function CursorHero() {
           </Win>
 
           <Slot cls='s-cd' pd={2} bd='6s' dl='-1s'><div className='hy-cd'><span className='hy-disc' /></div></Slot>
-          {charms[0] && <Slot cls='s-ch1' pd={3} bd='4.6s' dl='-.6s'><span className='hy-charm'><img src={charms[0]} alt='' loading='lazy' /></span></Slot>}
-          {charms[1] && <Slot cls='s-ch2' pd={4} bd='5.8s' dl='-2.2s'><span className='hy-charm'><img src={charms[1]} alt='' loading='lazy' /></span></Slot>}
-          {charms[2] && <Slot cls='s-ch3' pd={5} bd='4.2s' dl='-1.4s'><span className='hy-charm'><img src={charms[2]} alt='' loading='lazy' /></span></Slot>}
 
           <Slot cls='s-heart' pd={6} bd='4.4s' dl='-1.1s'><Sticker kind='heart' r={10} w={56} /></Slot>
           <Slot cls='s-cam' pd={7} bd='6.2s' dl='-3s'><Sticker kind='digicam' r={-8} w={90} /></Slot>

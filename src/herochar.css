@@ -1,6 +1,6 @@
 /* HERO: a layered Y2K desktop.
-   Layout: everything sits inside the same width as the navbar (max 1500px). Two columns: text 62% | phone 38%. The phone's right edge lines up with the navbar's right edge.
-   Layers: BACK (clouds, grid floor, sparkles, rising hearts, shooting stars) 8px, MIDDLE (headline, phone) 16px, FRONT (windows, CD, charms, stickers) 35px of mouse parallax; each layer has its own scroll speed.
+   Layout: everything sits inside the same width as the navbar (max 1500px). Two columns: text 62% | phone 38%. The phone group is nudged in from the right edge (margin-right on .hx-media) so it sits closer to the headline.
+   Layers: BACK (clouds, grid floor, sparkles, rising hearts, shooting stars) 8px, MIDDLE (headline, phone) 16px, FRONT (windows, CD, stickers) 35px of mouse parallax; each layer has its own scroll speed.
    Sticker rule: every sticker lives in a .hy-slot with a FIXED width; the outer slot takes the parallax (transform), the inner .hy-in takes pop (scale) + bob (translate);
    svg / img inside are width:100%; height:auto, so nothing can blow up to its natural size.
    The hero starts at y = 0 under the floating nav and is about 70px shorter than the screen, so the pink / ink strips at its bottom edge come into view sooner.
@@ -57,7 +57,7 @@
 .hx-hero .chip{font:700 .7rem/1 'Figtree',sans-serif;letter-spacing:.06em;padding:.45rem .8rem;color:#06303a;background:rgba(255,255,255,.78);border:1.5px solid rgba(6,48,58,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---------- phone column: the phone + the group around its corners ---------- */
-.hx-media{position:relative;z-index:2;justify-self:end;align-self:center;width:max-content;margin-right:14px}
+.hx-media{position:relative;z-index:2;justify-self:end;align-self:center;width:max-content;margin-right:clamp(14px,5vw,100px)}
 .hy-halo{position:absolute;inset:-14% -34%;z-index:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,46,147,.32),rgba(255,46,147,0));animation:hyPulse 3.8s ease-in-out infinite;pointer-events:none}
 .hx-pw{position:relative;z-index:1;will-change:transform}
 .hx-rise{animation:hyRise .5s cubic-bezier(.2,.8,.3,1) both,hyFloat 7s ease-in-out 1s infinite;animation-delay:.45s,1s}
@@ -86,7 +86,7 @@
 .hy-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#35d46b;border:2px solid #111;animation:hyBlink 1.1s steps(2,jump-none) infinite}
 
 /* group around the phone (positions are relative to the phone's box).
-   Left of the phone, top to bottom: star, inbox, charms, CD (half behind), buddies. Right edge: heart, charm, star, charm. Camera at the bottom-right corner. */
+   Left of the phone: star, inbox, CD (half behind), buddies. Right edge: heart, star. Camera at the bottom-right corner. */
 .s-inbox{--w:230px;right:calc(100% - 40px);top:44px}
 .s-buddy{--w:220px;right:calc(100% - 40px);bottom:46px}
 .s-cd{--w:110px;right:calc(100% - 55px);top:40%;z-index:0;pointer-events:none}
@@ -94,9 +94,6 @@
 .s-cam{--w:90px;right:-44px;bottom:-6px}
 .s-starA{--w:44px;right:calc(100% + 24px);top:6px}
 .s-starB{--w:28px;left:calc(100% - 6px);top:46%}
-.s-ch1{--w:60px;right:calc(100% + 26px);top:68%}
-.s-ch2{--w:60px;right:calc(100% + 120px);top:54%}
-.s-ch3{--w:60px;right:calc(100% + 150px);top:1%}
 
 /* holographic CD: conic gradient + shine, slow spin, faster on hover */
 .hy-cd{position:relative;width:100%;aspect-ratio:1;pointer-events:auto}
@@ -105,12 +102,6 @@
   -webkit-mask-image:radial-gradient(circle,transparent 0 11%,#000 11.5%);mask-image:radial-gradient(circle,transparent 0 11%,#000 11.5%)}
 .hy-cd:hover .hy-disc{animation-duration:3s}
 .hy-cd::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.8) 48%,transparent 62%);pointer-events:none}
-
-/* press-on nail charms (60px) */
-.hy-charm{display:block;position:relative;width:100%;aspect-ratio:3/4;padding:3px;border-radius:50% 50% 44% 44% / 62% 62% 38% 38%;background:var(--chromeg);border:2px solid #111;box-shadow:0 8px 14px rgba(0,0,0,.28)}
-.hy-charm::before{content:'';position:absolute;left:50%;top:-10px;width:14px;height:14px;margin-left:-7px;border:3px solid #c8dce1;border-radius:50%;box-shadow:0 0 0 1px #111}
-.hy-charm img{height:100%;object-fit:cover;border-radius:inherit}
-.s-ch1 .hy-charm{rotate:-10deg}.s-ch2 .hy-charm{rotate:12deg}.s-ch3 .hy-charm{rotate:-4deg}
 .hy-cstar{display:block}
 
 /* ---------- motion ---------- */
@@ -132,9 +123,9 @@
 .yx-cross .yx-rband{top:var(--rb-drop)}
 main > .yx-cross + .section{padding-top:max(clamp(4rem,9vw,7rem),calc(var(--rb-drop) + 48px + 2.7vw + 2.5rem))}
 
-/* tablets: the windows, CD and charms would hit the headline, so only the phone and a few stickers stay */
+/* tablets: the windows and CD would hit the headline, so only the phone and a few stickers stay */
 @media (max-width:1099px){
-  .s-inbox,.s-buddy,.s-cd,.s-ch1,.s-ch2,.s-ch3,.s-starA{display:none}
+  .s-inbox,.s-buddy,.s-cd,.s-starA{display:none}
 }
 
 /* mobile: headline, buttons, then phone. Only the inbox window, the CD and 2 small stickers. */
@@ -144,7 +135,7 @@ main > .yx-cross + .section{padding-top:max(clamp(4rem,9vw,7rem),calc(var(--rb-d
   .hx-copy{padding-block:0}
   .hx-media{justify-self:center;margin-right:0}
   .hy-halo{inset:-8% -20%}
-  .s-buddy,.s-cam,.s-ch1,.s-ch2,.s-ch3,.s-starA{display:none}
+  .s-buddy,.s-cam,.s-starA{display:none}
   .s-inbox{display:block;--w:190px;right:auto;left:50%;margin-left:-95px;top:auto;bottom:calc(100% - 26px)}
   .s-cd{display:block;--w:84px;right:calc(100% - 42px);top:40%}
   .s-heart{--w:48px;right:-26px;top:-22px}
