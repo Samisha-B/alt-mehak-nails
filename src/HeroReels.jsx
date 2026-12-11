@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { REELS } from './media.js';
 import './heroreels.css';
@@ -130,7 +131,8 @@ export default function HeroReels() {
           ))}
         </ul>
       </div>
-      {open && <ReelModal reel={open} onClose={() => setOpen(null)} />}
+      {/* portal: the hero's layers are transformed, which would break position: fixed inside them */}
+      {open && createPortal(<ReelModal reel={open} onClose={() => setOpen(null)} />, document.body)}
     </div>
   );
 }
