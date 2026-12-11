@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { TUTORIALS } from './data.js';
 import CursorHero from './CursorHero.jsx';
 import Collections from './Collections.jsx';
-import ReelsCarousel from './ReelsCarousel.jsx';
 import Scrapbook from './Scrapbook.jsx';
 import HowToMeasure from './HowToMeasure.jsx';
 import SizeFinder from './SizeFinder.jsx';
@@ -22,10 +21,6 @@ export default function Home() {
         <Ribbon tone='pink' rot={-3} speed={32} size='lg' items={['WELCOME TO THE MEHAK UNIVERSE', 'WASSUP WASSUP']} />
         <Ribbon tone='ink' rot={2.5} dir={-1} speed={38} size='sm' items={['PRETTY NAILS, PRETTY PROBLEMS', 'YOUR NAILS BUT BETTER', 'MADE TO BE NOTICED']} />
       </div>
-
-      <ReelsCarousel />
-
-      <Ribbon tone='aqua' rot={-2} dir={-1} speed={26} size='md' items={['NAILS THAT MATCH YOUR ENERGY', 'PRESS ON. SHOW OFF.']} />
 
       <Collections />
 
