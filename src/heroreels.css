@@ -1,18 +1,49 @@
-/* Interactive iPod reels: video layer under, transparent hand+iPod PNG over */
-.hx-hero .hr-scene{position:relative;width:clamp(300px,36vw,560px);aspect-ratio:897/939;user-select:none;-webkit-user-select:none}
-.hx-hero .hr-screen{position:absolute;z-index:1;left:48.05%;top:17.04%;width:29.43%;height:35.04%;overflow:hidden;border-radius:5% / 4.2%;background:#111;touch-action:none;cursor:grab;outline:none;--drag:0px;isolation:isolate;contain:paint}
+/* Interactive iPod reels inside the hand image.
+   Shared wrapper = .hx-media (aspect-ratio of the 1226x1283 PNG). Screen overlay is positioned in % of that wrapper,
+   so it scales and moves with the image. Reels sit UNDER the PNG layer, so the transparent screen opening reveals them
+   and the nails / fingers that overlap the screen stay in front. */
+
+/* wrapper fills the media box */
+.hx-hero .hx-pw{position:absolute;inset:0;z-index:1}
+.hx-hero .hx-rise,.hx-hero .hx-tilt{width:100%;height:100%}
+.hx-hero .hr-scene{position:relative;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.hx-hero .hr-frame{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none;max-width:none}
+
+/* screen opening: 785/1226, 185/1283, 255/1226, 340/1283 */
+.hx-hero .hr-screen{position:absolute;z-index:1;left:64%;top:14.4%;width:20.8%;height:26.5%;overflow:hidden;border-radius:4% / 3%;touch-action:none;cursor:grab;outline:none;--drag:0px;isolation:isolate;contain:paint}
 .hx-hero .hr-screen.dragging{cursor:grabbing}
 .hx-hero .hr-screen:focus-visible{box-shadow:0 0 0 3px #ff2e93}
-.hx-hero .hr-item{position:absolute;inset:0;overflow:hidden;background:#111;transform:translate3d(0,calc(var(--o)*100% + var(--drag)),0);opacity:1;transition:transform .55s cubic-bezier(.22,.8,.2,1),opacity .4s ease;will-change:transform}
+.hx-hero .hr-item{position:absolute;inset:0;overflow:hidden;transform:translate3d(0,calc(var(--o)*100% + var(--drag)),0);transition:transform .55s cubic-bezier(.22,.8,.2,1),opacity .4s ease;will-change:transform}
 .hx-hero .hr-screen.dragging .hr-item{transition:none}
 .hx-hero .hr-item:not(.on){opacity:.85}
-.hx-hero .hr-item video,.hx-hero .hr-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.hx-hero .hr-ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font:400 clamp(1rem,2.2vw,1.6rem)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #ff2e93}
+.hx-hero .hr-item video,.hx-hero .hr-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none}
+.hx-hero .hr-ph{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font:400 clamp(.8rem,1.6vw,1.6rem)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #ff2e93}
 .hx-hero .hr-item:after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(transparent,rgba(17,17,17,.55));pointer-events:none}
-.hx-hero .hr-cap{position:absolute;z-index:2;left:7%;bottom:6%;font:600 clamp(.55rem,.9vw,.78rem)/1.1 Figtree,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hx-hero .hr-cap{position:absolute;z-index:2;left:7%;bottom:6%;font:600 clamp(.5rem,.9vw,.85rem)/1.1 Figtree,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .hx-hero .hr-dots{position:absolute;z-index:3;right:4%;top:50%;transform:translateY(-50%);display:grid;gap:4px;pointer-events:none}
 .hx-hero .hr-dots i{display:block;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.5);transition:height .3s,background .3s}
 .hx-hero .hr-dots i.on{height:10px;border-radius:3px;background:#fff}
-.hx-hero .hr-frame{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 18px 24px rgba(22,110,130,.28))}
-@media (max-width:899px){.hx-hero .hr-scene{width:min(88vw,420px)}}
+.hx-hero .hy-halo{inset:6% 4% 36% 50%}
+
+/* desktop / tablet: big hand anchored to the right of the viewport, top just below the nav.
+   Taken out of the grid flow so the headline and hero height do not move.
+   The hero's own clip-path ends on the pink strip, so the forearm runs under the strips. */
+@media (min-width:900px){
+  .hx-hero .hx-media{--hw:clamp(300px,49.5vw,1000px);position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
+    right:calc(-1 * max(var(--gutter,1.25rem), (100vw - 1500px) / 2) + clamp(14px,3.1vw,62px));top:20px;
+    width:var(--hw);aspect-ratio:1226/1283}
+  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:33%;right:auto;top:14%}
+  .hx-hero .s-buddy{--w:clamp(160px,13vw,250px);left:35%;right:auto;top:48%;bottom:auto}
+  .hx-hero .s-cd{--w:clamp(80px,8vw,140px);left:24%;right:auto;top:32%}
+  .hx-hero .s-heart{left:auto;right:4%;top:6%}
+  .hx-hero .s-cam{left:auto;right:2%;bottom:auto;top:58%}
+  .hx-hero .s-starA{left:30%;right:auto;top:9%}
+  .hx-hero .s-starB{left:auto;right:1%;top:44%}
+}
+
+/* mobile: in flow under the buttons, full-width hand, forearm runs down into the strip */
+@media (max-width:899px){
+  .hx-hero .hx-media{justify-self:center;width:min(100%,520px);aspect-ratio:1226/1283;margin:0 0 calc(-1 * (48px + 2.7vw + 20px) - 12px)}
+  .hx-hero .hy-halo{inset:6% 0 30% 40%}
+}
 @media (prefers-reduced-motion:reduce){.hx-hero .hr-item{transition:none}}
