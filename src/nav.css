@@ -14,10 +14,16 @@ main#top:not(:has(.hx-hero)){padding-top:var(--nav-h)}
 .nav .logo.has-img img{height:36px;filter:drop-shadow(1.5px 0 0 #0b3a44) drop-shadow(-1.5px 0 0 #0b3a44) drop-shadow(0 1.5px 0 #0b3a44) drop-shadow(0 -1.5px 0 #0b3a44)}
 .nav .logo:not(.has-img){background:#111;color:#62E6DF;padding:.15rem .9rem;border-radius:999px}
 /* links: same chunky Figtree as the buttons, with a pill that fades in on hover / focus / active (text stays #111 on turquoise or pink for strong contrast) */
-.nav .links a{color:#111;font-family:'Figtree',var(--body),system-ui,sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.01em;padding:6px 14px;border-radius:999px;border-bottom:0;background-color:rgba(98,230,223,0);transition:background-color .15s ease,color .15s ease}
-.nav .links a:hover,.nav .links a:focus-visible{color:#111;border-bottom:0;background-color:#62E6DF}
+.nav .links a{color:#111;font-family:'Figtree',var(--body),system-ui,sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.01em;padding:6px 14px;border-radius:999px;border-bottom:0;background-color:rgba(98,230,223,0);box-shadow:inset 0 0 0 2px rgba(17,17,17,0);transition:background-color .15s ease,color .15s ease,box-shadow .15s ease}
+.nav .links a:hover,.nav .links a:focus-visible{color:#111;border-bottom:0;background-color:#62E6DF;box-shadow:inset 0 0 0 2px #111}
 .nav .links a:focus-visible{outline:3px solid #111;outline-offset:2px}
-.nav .links a.active,.nav .links a[aria-current]{color:#111;background-color:#ffb8dc}
+/* selected link: pink pill with a black ring. Marked by .active / aria-current, and (CSS only) by the section the URL hash points at, e.g. #lockin highlights Lock-in girl. */
+.nav .links a.active,.nav .links a[aria-current],
+html:has(#lockin:target) .nav .links a[href$="lockin"],
+html:has(#measure:target) .nav .links a[href$="measure"],
+html:has(#size:target) .nav .links a[href$="size"],
+html:has(#universe:target) .nav .links a[href$="universe"],
+html:has(#collections:target) .nav .links a[href$="collections"]{color:#111;background-color:#ffb8dc;box-shadow:inset 0 0 0 2px #111}
 .nav .cart-btn{font-family:'Figtree',var(--body),system-ui,sans-serif;font-weight:700;color:#111;background:#fff;border:2px solid #111;box-shadow:0 3px 0 #111}
 .nav .cart-btn b{color:#fff;background:#ff2e93;font-weight:700}
 .nav .burger span{background:#111}
