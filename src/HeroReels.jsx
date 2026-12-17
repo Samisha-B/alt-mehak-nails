@@ -1,97 +1,156 @@
-import { createPortal } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
-import { REELS } from './media.js';
-import './heroreels.css';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { REELS } from "./media.js";
+import "./heroreels.css";
 
-const FALLBACK = ['GRWM', 'outfit check', 'nail reel', 'photo dump', 'behind the scenes', 'pov: press-ons'].map((title, i) => ({ id: 'f' + i, title }));
+/*
+  Interactive iPod reels.
+  Layer 1: .hr-screen  (video feed, clipped to the iPod's screen)
+  Layer 2: .hr-frame   (transparent PNG of the hand + iPod, sits above)
+  Put the PNG at public/ipod-hand.png. Screen rect is set in heroreels.css.
+*/
 
-function ReelModal({ reel, onClose }) {
-  const closeRef = useRef(null);
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    if (closeRef.current) closeRef.current.focus();
-    const key = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', key);
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', key); };
-  }, [onClose]);
-  return (
-    <div className='lb' role='dialog' aria-modal='true' aria-label={reel.title} onClick={onClose}>
-      <div className='lb-card' onClick={(e) => e.stopPropagation()}>
-        <button ref={closeRef} type='button' className='lb-x' aria-label='Close' onClick={onClose}>×</button>
-        <div className='lb-media'>
-          {reel.video ? <video src={reel.video} poster={reel.thumb || undefined} controls loop playsInline autoPlay /> : reel.thumb ? <img src={reel.thumb} alt={reel.title} /> : null}
-        </div>
-        <div className='lb-cap'>
-          <span>{reel.title}</span>
-          {reel.href && <a className='btn small pink' href={reel.href} target='_blank' rel='noopener noreferrer'>Open original</a>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const Rail = () => (
-  <span className='hr-rail' aria-hidden='true'>
-    <svg viewBox='0 0 24 24'><path d='M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z' fill='none' stroke='#fff' strokeWidth='2' strokeLinejoin='round' /></svg>
-    <svg viewBox='0 0 24 24'><path d='M4 5h16v11H9l-5 4z' fill='none' stroke='#fff' strokeWidth='2' strokeLinejoin='round' /></svg>
-    <svg viewBox='0 0 24 24'><path d='M21 3L3 10l7 3 3 7z' fill='none' stroke='#fff' strokeWidth='2' strokeLinejoin='round' /></svg>
-  </span>
+const FALLBACK = ["GRWM", "nail reel", "chrome set", "press-on pov", "outfit check", "alt after dark"].map(
+  (title, i) => ({ id: "f" + i, title, video: null, thumb: null })
 );
 
-// A nonstop vertical feed: the track scrolls continuously (CSS animation, transform only), 3 seconds per reel, and never pauses on hover.
-// The list is shown twice and the animation moves exactly one list length, so the loop has no jump. It only stands still while the player is open
-// and for prefers-reduced-motion. Only the reels inside the phone play.
 export default function HeroReels() {
-  const base = REELS.length ? REELS : FALLBACK;
-  const n = base.length;
-  const list = [0, 1].flatMap((c) => base.map((r, j) => ({ ...r, key: c + '-' + j })));
-  const [open, setOpen] = useState(null);
-  const root = useRef(null);
+  const list = REELS.length ? REELS : FALLBACK;
+  const n = list.length;
+  const [active, setActive] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const screen = useRef(null);
+  const drag = useRef({ y: 0, id: null, moved: 0 });
+  const lock = useRef(0);
+  const [visible, setVisible] = useState(true);
+
+  const go = useCallback(
+    (dir) => {
+      const t = Date.now();
+      if (t - lock.current < 650) return;
+      lock.current = t;
+      setActive((a) => (a + dir + n) % n);
+    },
+    [n]
+  );
 
   useEffect(() => {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const view = root.current.querySelector('.hr-view');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        const v = en.target.querySelector('video');
-        if (!v) return;
-        if (en.isIntersecting && !calm) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
-      });
-    }, { root: view, threshold: 0.1 });
-    root.current.querySelectorAll('li').forEach((li) => io.observe(li));
+    const el = screen.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  const pick = (r) => {
-    if (!r.video && !r.thumb && r.href) { window.open(r.href, '_blank', 'noopener'); return; }
-    setOpen(r);
+  useEffect(() => {
+    const el = screen.current;
+    if (!el) return undefined;
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaY) < 8) return;
+      e.preventDefault();
+      go(e.deltaY > 0 ? 1 : -1);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [go]);
+
+  useEffect(() => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vids = screen.current ? screen.current.querySelectorAll("video") : [];
+    vids.forEach((v, i) => {
+      if (i === active && visible && !calm) {
+        v.muted = true;
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        v.pause();
+        if (i !== active) v.currentTime = 0;
+      }
+    });
+  }, [active, visible]);
+
+  const down = (e) => {
+    drag.current = { y: e.clientY, id: e.pointerId, moved: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+  };
+  const move = (e) => {
+    if (drag.current.id !== e.pointerId) return;
+    const h = e.currentTarget.clientHeight || 1;
+    const dy = Math.max(-h * 0.6, Math.min(h * 0.6, e.clientY - drag.current.y));
+    drag.current.moved = dy;
+    e.currentTarget.style.setProperty("--drag", dy + "px");
+  };
+  const up = (e) => {
+    if (drag.current.id !== e.pointerId) return;
+    const dy = drag.current.moved;
+    drag.current.id = null;
+    setDragging(false);
+    e.currentTarget.style.setProperty("--drag", "0px");
+    if (Math.abs(dy) > 40) {
+      lock.current = 0;
+      go(dy < 0 ? 1 : -1);
+    }
+  };
+  const key = (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  };
+
+  const place = (i) => {
+    let d = (((i - active) % n) + n) % n;
+    if (d > n / 2) d -= n;
+    return d;
   };
 
   return (
-    <div className='hr-phone' ref={root} role='region' aria-roledescription='carousel' aria-label='Alt Mehak reels'>
-      <div className='hr-view'>
-        <ul className={'hr-track' + (open ? ' paused' : '')} style={{ '--n': n }}>
-          {list.map((r) => (
-            <li key={r.key} className='hr-card'>
-              <button type='button' className='hr-reel' aria-label={'Play reel: ' + r.title} onClick={() => pick(r)}>
-                {r.video ? (
-                  <video src={r.video} poster={r.thumb || undefined} muted loop playsInline preload='metadata' aria-hidden='true' />
-                ) : r.thumb ? (
-                  <img src={r.thumb} alt='' loading='lazy' draggable='false' />
-                ) : (
-                  <span className='yx-reel-ph'>{r.title}</span>
-                )}
-                <span className='yx-reel-chip'>REEL</span>
-                <Rail />
-                <span className='yx-reel-cap'>{r.title}</span>
-              </button>
-            </li>
+    <div className="hr-scene" role="region" aria-roledescription="carousel" aria-label="Alt Mehak nail reels">
+      <div
+        className={"hr-screen" + (dragging ? " dragging" : "")}
+        ref={screen}
+        tabIndex={0}
+        onKeyDown={key}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        aria-label="Scroll to browse nail reels"
+      >
+        {list.map((r, i) => {
+          const d = place(i);
+          const c = Math.max(-1, Math.min(1, d));
+          return (
+            <div
+              key={r.id}
+              className={"hr-item rt-" + "abcde"[i % 5] + (d === 0 ? " on" : "")}
+              style={{ "--o": c, visibility: Math.abs(d) > 1 ? "hidden" : "visible" }}
+              aria-hidden={d !== 0}
+            >
+              {r.video ? (
+                <video
+                  src={r.video}
+                  poster={r.thumb || undefined}
+                  muted
+                  loop
+                  playsInline
+                  preload={Math.abs(d) <= 1 ? "auto" : "metadata"}
+                  draggable={false}
+                />
+              ) : r.thumb ? (
+                <img src={r.thumb} alt="" draggable={false} />
+              ) : (
+                <span className="hr-ph">{r.title}</span>
+              )}
+              <span className="hr-cap">{r.title}</span>
+            </div>
+          );
+        })}
+        <span className="hr-dots" aria-hidden="true">
+          {list.map((r, i) => (
+            <i key={r.id} className={i === active ? "on" : ""} />
           ))}
-        </ul>
+        </span>
       </div>
-      {/* portal: the hero's layers are transformed, which would break position: fixed inside them */}
-      {open && createPortal(<ReelModal reel={open} onClose={() => setOpen(null)} />, document.body)}
+      <img className="hr-frame" src="/ipod-hand.png" alt="Hand holding a pink iPod" draggable={false} />
     </div>
   );
 }
