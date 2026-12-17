@@ -41,9 +41,9 @@
   .hx-hero .hx-media{--hw:min(clamp(320px,52.87vw,1068px),calc((100svh + 140px) * .956));position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
     right:calc(-1 * max(var(--gutter,1.25rem), (100vw - 1500px) / 2) + clamp(14px,3.1vw,62px));top:20px;
     width:var(--hw);aspect-ratio:1226/1283}
-  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:28%;right:auto;top:11%;rotate:-4deg}
+  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:24%;right:auto;top:9%;rotate:-4deg}
   .hx-hero .s-buddy{--w:clamp(160px,13vw,250px);left:31%;right:auto;top:50%;bottom:auto;rotate:3deg}
-  .hx-hero .s-cd{--w:clamp(80px,8vw,140px);left:17%;right:auto;top:36%}
+  .hx-hero .s-cd{--w:clamp(96px,9.6vw,168px);left:16%;right:auto;top:35%}
   .hx-hero .s-heart{left:auto;right:4%;top:6%}
   .hx-hero .s-cam{left:auto;right:2%;bottom:auto;top:58%}
   .hx-hero .s-starA{left:24%;right:auto;top:5%}
@@ -55,7 +55,7 @@
   .hx-hero .s-inbox,.hx-hero .s-buddy,.hx-hero .s-cd,.hx-hero .s-starA{display:block}
   .hx-hero .s-inbox{--w:clamp(140px,17vw,200px)}
   .hx-hero .s-buddy{--w:clamp(165px,19vw,215px)}
-  .hx-hero .s-cd{--w:clamp(60px,8vw,90px)}
+  .hx-hero .s-cd{--w:clamp(72px,9.5vw,108px)}
   .hx-hero .s-starA{--w:34px}
 }
 
@@ -70,8 +70,39 @@
   .hx-hero .s-buddy{display:block;--w:170px;left:22%;right:auto;top:56%;bottom:auto;rotate:3deg}
   .hx-hero .s-cam{display:block;left:auto;right:10%;bottom:auto;top:62%}
   .hx-hero .s-starA{display:block;left:20%;right:auto;top:8%}
-  .hx-hero .s-cd{right:auto;left:18%;top:34%}
+  .hx-hero .s-cd{--w:100px;right:auto;left:18%;top:34%}
   .hx-hero .s-heart{right:8%;top:6%}
   .hx-hero .s-starB{left:22%;right:auto;top:70%}
 }
+
+/* ---------- glossy candy finish on the three WASSUP layers ----------
+   Each letter gets a highlight overlay (::after, same glyph via data-c). The original fill, outline and offset shadow
+   underneath are untouched, so colours, fonts, size and layout stay exactly the same. */
+.hx-hero .hx-ch{position:relative}
+.hx-hero .hx-ch::after{content:attr(data-c);position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;text-shadow:none;-webkit-background-clip:text;background-clip:text}
+.hx-hero .hx-l1 .hx-ch::after{background-image:radial-gradient(ellipse 38% 13% at 30% 15%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%),linear-gradient(172deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.16) 24%,rgba(255,255,255,0) 42%,rgba(150,0,70,0) 60%,rgba(150,0,70,.3) 100%)}
+.hx-hero .hx-l2 .hx-ch::after{background-image:radial-gradient(ellipse 40% 14% at 32% 16%,rgba(98,230,223,.3),rgba(98,230,223,0) 72%),linear-gradient(172deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 40%,rgba(255,150,205,.22) 66%,rgba(255,46,147,.38) 100%)}
+.hx-hero .hx-l3 .hx-ch::after{background-image:radial-gradient(ellipse 38% 13% at 30% 15%,rgba(255,255,255,.8),rgba(255,255,255,0) 72%),linear-gradient(172deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.14) 22%,rgba(255,255,255,0) 40%,rgba(255,46,147,0) 60%,rgba(255,46,147,.26) 100%)}
+
+/* ---------- shopping CTAs: glossy, floating, with a moving shine ----------
+   Same links, same position, same colours. Only the finish and motion change. */
+@keyframes hxBtnFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes hxBtnSweep{0%,55%{transform:translateX(-140%) skewX(-18deg)}85%,100%{transform:translateX(320%) skewX(-18deg)}}
+.hx-hero .hx-cta a.btn{position:relative;overflow:hidden;isolation:isolate;animation:hxBtnFloat 4.2s ease-in-out infinite;transition:scale .22s ease,box-shadow .22s ease,filter .22s ease}
+.hx-hero .hx-cta a.btn:nth-of-type(2){animation-delay:-2.1s}
+.hx-hero .hx-cta a.btn::before{content:"";position:absolute;z-index:-1;left:8%;right:8%;top:3px;height:42%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.04));pointer-events:none}
+.hx-hero .hx-cta a.btn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none;animation:hxBtnSweep 3.8s ease-in-out infinite}
+.hx-hero .hx-cta a.btn:not(.pink)::before{background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.03))}
+.hx-hero .hx-cta a.btn:not(.pink)::after{opacity:.55;animation-duration:5.6s;animation-delay:-2.4s}
+.hx-hero .hx-cta a.btn:hover{animation-play-state:paused;scale:1.05;filter:brightness(1.05) saturate(1.08)}
+.hx-hero .hx-cta a.btn.pink:hover{box-shadow:0 8px 0 #111,0 16px 24px rgba(255,46,147,.38),inset 0 2px 0 rgba(255,255,255,.6)}
+.hx-hero .hx-cta a.btn:not(.pink):hover{box-shadow:0 7px 0 #111,0 15px 22px rgba(15,107,131,.3),inset 0 2px 0 rgba(255,255,255,.9)}
+.hx-hero .hx-cta a.btn:active{animation-play-state:paused;scale:.97;filter:none}
+.hx-hero .hx-cta a.btn.pink:active{box-shadow:0 2px 0 #111,inset 0 2px 0 rgba(255,255,255,.4)}
+.hx-hero .hx-cta a.btn:not(.pink):active{box-shadow:0 1px 0 #111}
+.hx-hero .hx-cta a.btn:focus-visible{outline:3px solid #111;outline-offset:3px}
+
+/* ---------- ticker strips: smoother loop (same size, angle, speed, text) ---------- */
+.yx-cross .yx-rtrack{will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
+
 @media (prefers-reduced-motion:reduce){.hx-hero .hr-item{transition:none}}

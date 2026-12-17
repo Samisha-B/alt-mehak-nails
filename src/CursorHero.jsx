@@ -4,9 +4,9 @@ import HeroReels from './HeroReels.jsx';
 import './herochar.css';
 
 // Layered Y2K desktop hero.
-//   back   (data-depth 8)  : clouds, grid floor, twinkling sparkles, rising hearts, shooting stars
-//   middle (data-depth 16) : headline block and the reel phone (the phone sits at 3deg and tilts up to 6deg toward the cursor)
-//   front  (data-depth 35) : windows, CD, stickers
+//   back   (data-depth 6)       : clouds, grid floor, twinkling sparkles, rising hearts, shooting stars
+//   middle (data-depth 10 / 18) : headline block (10) and the hand + reels (18, moves independently)
+//   front  (data-depth 22-40)   : windows, CD, stickers, each with its own speed
 // Parallax (outer wrapper, transform) and bob / pop (inner element, translate / scale) are on DIFFERENT elements and properties, so they never overwrite each other.
 // One requestAnimationFrame loop drives mouse + scroll parallax; it only touches transform.
 
@@ -15,7 +15,7 @@ const HEARTS = [[8, 7, 0], [22, 9, 2.4], [38, 6, 4.6], [55, 10, 1.2], [70, 7, 3.
 const SHOOT = [[78, 8, 0], [58, 22, 3.2], [92, 34, 6]];
 
 function Word({ text, from }) {
-  return [...text].map((c, k) => <span key={k} className='hx-ch' style={{ '--k': from + k }}>{c}</span>);
+  return [...text].map((c, k) => <span key={k} className='hx-ch' data-c={c} style={{ '--k': from + k }}>{c}</span>);
 }
 
 function ChromeStar() {
@@ -34,16 +34,17 @@ function ChromeStar() {
 }
 
 // Outer slot = position + parallax. Inner = pop-in + bob. Width is fixed in CSS (--w) and the svg / img inside is width:100%; height:auto.
-function Slot({ cls, pd = 0, bd = '5s', dl = '0s', children }) {
+// dp = parallax depth for this slot (each decoration moves at its own speed).
+function Slot({ cls, pd = 0, bd = '5s', dl = '0s', dp = 35, children }) {
   return (
-    <div className={'hy-slot ' + cls} data-depth='35' style={{ '--pd': pd, '--bd': bd, '--dl': dl }} aria-hidden='true'>
+    <div className={'hy-slot ' + cls} data-depth={dp} style={{ '--pd': pd, '--bd': bd, '--dl': dl }} aria-hidden='true'>
       <div className='hy-in'>{children}</div>
     </div>
   );
 }
 
 // Retro window: gradient title bar, minimise + close, draggable by the title bar, pops in with a small bounce.
-function Win({ title, cls, pd, children }) {
+function Win({ title, cls, pd, dp = 35, children }) {
   const [open, setOpen] = useState(true);
   const [mini, setMini] = useState(false);
   const el = useRef(null);
@@ -62,7 +63,7 @@ function Win({ title, cls, pd, children }) {
   };
   const up = () => { drag.current = null; };
   return (
-    <div className={'hy-slot ' + cls} data-depth='35' style={{ '--pd': pd }}>
+    <div className={'hy-slot ' + cls} data-depth={dp} style={{ '--pd': pd }}>
       <div className='hy-win' ref={el} role='dialog' aria-label={title}>
         <div className='hy-bar' onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <b>{title}</b>
@@ -127,7 +128,7 @@ export default function CursorHero() {
   return (
     <section className='hx-hero' id='hero' ref={ref}>
       {/* BACK layer */}
-      <div className='hy-back' data-depth='8' aria-hidden='true'>
+      <div className='hy-back' data-depth='6' aria-hidden='true'>
         <span className='hy-cloud c1' /><span className='hy-cloud c2' /><span className='hy-cloud c3' /><span className='hy-cloud c4' />
         <div className='hy-floor' />
         {SPARKS.map(([l, t, s, d], i) => (
@@ -141,7 +142,7 @@ export default function CursorHero() {
 
       <div className='hx-body'>
         {/* MIDDLE layer: headline block (62%) */}
-        <div className='hx-copy' data-depth='16'>
+        <div className='hx-copy' data-depth='10'>
           <p className='hx-hello'>heLLooOOOoooooo</p>
           <h1 className='hx-title' aria-label='WASSUP WASSUP WASSUP!!!'>
             <span className='hx-l hx-l1' style={{ '--i': 0 }} aria-hidden='true'><Word text='WASSUP' from={0} /></span>
@@ -159,23 +160,23 @@ export default function CursorHero() {
         {/* phone column (38%): the phone + everything grouped around its corners */}
         <div className='hx-media'>
           <span className='hy-halo' aria-hidden='true' />
-          <div className='hx-pw' data-depth='16'>
+          <div className='hx-pw' data-depth='18'>
             <div className='hx-rise'><div className='hx-tilt'><HeroReels /></div></div>
           </div>
 
-          <Win title='inbox.exe' cls='s-inbox' pd={0}>
+          <Win title='inbox.exe' cls='s-inbox' pd={0} dp={28}>
             <p className='hy-msg'>new message from alt mehak: <strong>ur nails miss u</strong></p>
           </Win>
-          <Win title='buddies' cls='s-buddy' pd={1}>
+          <Win title='buddies' cls='s-buddy' pd={1} dp={32}>
             <p className='hy-row'><i className='hy-dot' /><span className='hy-name'>alt mehak</span><em>online</em></p>
           </Win>
 
-          <Slot cls='s-cd' pd={2} bd='6s' dl='-1s'><div className='hy-cd'><span className='hy-disc' /></div></Slot>
+          <Slot cls='s-cd' pd={2} bd='6s' dl='-1s' dp={22}><div className='hy-cd'><span className='hy-disc' /></div></Slot>
 
-          <Slot cls='s-heart' pd={6} bd='4.4s' dl='-1.1s'><Sticker kind='heart' r={10} w={56} /></Slot>
-          <Slot cls='s-cam' pd={7} bd='6.2s' dl='-3s'><Sticker kind='digicam' r={-8} w={90} /></Slot>
-          <Slot cls='s-starA' pd={8} bd='4.8s' dl='-.4s'><ChromeStar /></Slot>
-          <Slot cls='s-starB' pd={8} bd='5.6s' dl='-2s'><ChromeStar /></Slot>
+          <Slot cls='s-heart' pd={6} bd='4.4s' dl='-1.1s' dp={38}><Sticker kind='heart' r={10} w={56} /></Slot>
+          <Slot cls='s-cam' pd={7} bd='6.2s' dl='-3s' dp={34}><Sticker kind='digicam' r={-8} w={90} /></Slot>
+          <Slot cls='s-starA' pd={8} bd='4.8s' dl='-.4s' dp={40}><ChromeStar /></Slot>
+          <Slot cls='s-starB' pd={8} bd='5.6s' dl='-2s' dp={36}><ChromeStar /></Slot>
         </div>
       </div>
     </section>
