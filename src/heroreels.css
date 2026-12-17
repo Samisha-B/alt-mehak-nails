@@ -34,27 +34,42 @@
    Taken out of the grid flow so the headline and hero height do not move.
    The hero's own clip-path ends on the pink strip, so the forearm runs under the strips.
    Width = 52.87vw (about 1015px at 1920), capped at 1068px, and also capped by the viewport height so short laptop
-   screens do not get a hand taller than the hero. Right edge and top stay anchored. */
+   screens do not get a hand taller than the hero. Right edge and top stay anchored.
+   Collage: the windows and stickers are pulled in toward the headline so they overlap the hand, each other and the
+   edge of the type, with small individual tilts. */
 @media (min-width:900px){
   .hx-hero .hx-media{--hw:min(clamp(320px,52.87vw,1068px),calc((100svh + 140px) * .956));position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
     right:calc(-1 * max(var(--gutter,1.25rem), (100vw - 1500px) / 2) + clamp(14px,3.1vw,62px));top:20px;
     width:var(--hw);aspect-ratio:1226/1283}
-  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:33%;right:auto;top:14%}
-  .hx-hero .s-buddy{--w:clamp(160px,13vw,250px);left:35%;right:auto;top:48%;bottom:auto}
-  .hx-hero .s-cd{--w:clamp(80px,8vw,140px);left:24%;right:auto;top:32%}
+  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:28%;right:auto;top:11%;rotate:-4deg}
+  .hx-hero .s-buddy{--w:clamp(160px,13vw,250px);left:31%;right:auto;top:50%;bottom:auto;rotate:3deg}
+  .hx-hero .s-cd{--w:clamp(80px,8vw,140px);left:17%;right:auto;top:36%}
   .hx-hero .s-heart{left:auto;right:4%;top:6%}
   .hx-hero .s-cam{left:auto;right:2%;bottom:auto;top:58%}
-  .hx-hero .s-starA{left:30%;right:auto;top:9%}
+  .hx-hero .s-starA{left:24%;right:auto;top:5%}
   .hx-hero .s-starB{left:auto;right:1%;top:44%}
+}
+
+/* tablet landscape / small laptop (900-1099px): keep every window and sticker, just smaller */
+@media (min-width:900px) and (max-width:1099px){
+  .hx-hero .s-inbox,.hx-hero .s-buddy,.hx-hero .s-cd,.hx-hero .s-starA{display:block}
+  .hx-hero .s-inbox{--w:clamp(140px,17vw,200px)}
+  .hx-hero .s-buddy{--w:clamp(165px,19vw,215px)}
+  .hx-hero .s-cd{--w:clamp(60px,8vw,90px)}
+  .hx-hero .s-starA{--w:34px}
 }
 
 /* phones and tablet portrait (under 900px): in flow under the buttons. The hand is larger than the screen width and bleeds
    off the right edge, so the iPod screen stays big enough to watch. The iPod itself always stays inside the viewport.
-   The forearm runs down into the strip. */
+   The forearm runs down into the strip. Every window and sticker stays, recomposed around the hand. */
 @media (max-width:899px){
   .hx-hero .hx-media{--mw:min(118vw,620px);justify-self:end;width:var(--mw);aspect-ratio:1226/1283;
     margin:0 calc(-1 * var(--gutter,1.25rem) - .05 * var(--mw) + 8px) calc(-1 * (48px + 2.7vw + 20px) - 12px) 0}
   .hx-hero .hy-halo{inset:6% 0 30% 40%}
+  .hx-hero .s-inbox{rotate:-3deg}
+  .hx-hero .s-buddy{display:block;--w:170px;left:22%;right:auto;top:56%;bottom:auto;rotate:3deg}
+  .hx-hero .s-cam{display:block;left:auto;right:10%;bottom:auto;top:62%}
+  .hx-hero .s-starA{display:block;left:20%;right:auto;top:8%}
   .hx-hero .s-cd{right:auto;left:18%;top:34%}
   .hx-hero .s-heart{right:8%;top:6%}
   .hx-hero .s-starB{left:22%;right:auto;top:70%}
