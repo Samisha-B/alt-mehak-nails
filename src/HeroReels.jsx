@@ -14,7 +14,7 @@ const FALLBACK = ["GRWM", "nail reel", "chrome set", "press-on pov", "outfit che
   (title, i) => ({ id: "f" + i, title, video: null, thumb: null })
 );
 
-const REEL_MS = 6000;
+const REEL_MS = 3000;
 
 export default function HeroReels() {
   const list = REELS.length ? REELS : FALLBACK;
