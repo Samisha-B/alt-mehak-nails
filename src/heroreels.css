@@ -11,7 +11,7 @@
 
 /* screen opening in the PNG: x 785-1040, y 185-525 of 1226x1283.
    The overlay bleeds ~5px (of 1226) past the opening on every side. It sits UNDER the opaque pink bezel, so the bleed is
-   hidden: no gap at any edge, and no video ever shows over the bezel. Tune --bleed-x / --bleed-y (in %) if needed. */
+   hidden: no gap at any edge, and no video ever shows over the bezel. Tune --bx / --by (in %) if needed. */
 .hx-hero .hr-screen{--bx:.41;--by:.39;position:absolute;z-index:1;
   left:calc(64.03% - var(--bx) * 1%);top:calc(14.42% - var(--by) * 1%);
   width:calc(20.8% + var(--bx) * 2%);height:calc(26.5% + var(--by) * 2%);
@@ -30,12 +30,13 @@
 .hx-hero .hr-dots i.on{height:10px;border-radius:3px;background:#fff}
 .hx-hero .hy-halo{inset:6% 4% 36% 50%}
 
-/* desktop / tablet: big hand anchored to the right of the viewport, top just below the nav.
+/* desktop / tablet landscape / laptop (900px and up): big hand anchored to the right of the viewport, top just below the nav.
    Taken out of the grid flow so the headline and hero height do not move.
    The hero's own clip-path ends on the pink strip, so the forearm runs under the strips.
-   Width = previous 49.5vw x 1.068 = 52.87vw (about 1015px at 1920). Right edge and top stay where they were. */
+   Width = 52.87vw (about 1015px at 1920), capped at 1068px, and also capped by the viewport height so short laptop
+   screens do not get a hand taller than the hero. Right edge and top stay anchored. */
 @media (min-width:900px){
-  .hx-hero .hx-media{--hw:clamp(320px,52.87vw,1068px);position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
+  .hx-hero .hx-media{--hw:min(clamp(320px,52.87vw,1068px),calc((100svh + 140px) * .956));position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
     right:calc(-1 * max(var(--gutter,1.25rem), (100vw - 1500px) / 2) + clamp(14px,3.1vw,62px));top:20px;
     width:var(--hw);aspect-ratio:1226/1283}
   .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:33%;right:auto;top:14%}
@@ -47,9 +48,15 @@
   .hx-hero .s-starB{left:auto;right:1%;top:44%}
 }
 
-/* mobile: in flow under the buttons, full-width hand, forearm runs down into the strip */
+/* phones and tablet portrait (under 900px): in flow under the buttons. The hand is larger than the screen width and bleeds
+   off the right edge, so the iPod screen stays big enough to watch. The iPod itself always stays inside the viewport.
+   The forearm runs down into the strip. */
 @media (max-width:899px){
-  .hx-hero .hx-media{justify-self:center;width:min(100%,520px);aspect-ratio:1226/1283;margin:0 0 calc(-1 * (48px + 2.7vw + 20px) - 12px)}
+  .hx-hero .hx-media{--mw:min(118vw,620px);justify-self:end;width:var(--mw);aspect-ratio:1226/1283;
+    margin:0 calc(-1 * var(--gutter,1.25rem) - .05 * var(--mw) + 8px) calc(-1 * (48px + 2.7vw + 20px) - 12px) 0}
   .hx-hero .hy-halo{inset:6% 0 30% 40%}
+  .hx-hero .s-cd{right:auto;left:18%;top:34%}
+  .hx-hero .s-heart{right:8%;top:6%}
+  .hx-hero .s-starB{left:22%;right:auto;top:70%}
 }
 @media (prefers-reduced-motion:reduce){.hx-hero .hr-item{transition:none}}
