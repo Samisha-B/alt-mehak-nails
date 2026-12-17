@@ -35,18 +35,19 @@
    The hero's own clip-path ends on the pink strip, so the forearm runs under the strips.
    Width = 52.87vw (about 1015px at 1920), capped at 1068px, and also capped by the viewport height so short laptop
    screens do not get a hand taller than the hero. Right edge and top stay anchored.
-   Collage: the windows and stickers are pulled in toward the headline so they overlap the hand, each other and the
-   edge of the type, with small individual tilts. */
+   Collage map (all positions are % of the hand box, so it scales with the hand):
+   inbox = notification top-left of the iPod, buddies = under the iPod on the palm, CD = bridge between the end of the
+   headline and the hand, stars cluster with the inbox, heart + camera + star hug the right edge. */
 @media (min-width:900px){
   .hx-hero .hx-media{--hw:min(clamp(320px,52.87vw,1068px),calc((100svh + 140px) * .956));position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
     right:calc(-1 * max(var(--gutter,1.25rem), (100vw - 1500px) / 2) + clamp(14px,3.1vw,62px));top:20px;
     width:var(--hw);aspect-ratio:1226/1283}
-  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:24%;right:auto;top:9%;rotate:-4deg}
-  .hx-hero .s-buddy{--w:clamp(160px,13vw,250px);left:31%;right:auto;top:50%;bottom:auto;rotate:3deg}
-  .hx-hero .s-cd{--w:clamp(96px,9.6vw,168px);left:16%;right:auto;top:35%}
+  .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:30%;right:auto;top:7%;rotate:-3deg}
+  .hx-hero .s-buddy{--w:clamp(160px,13vw,250px);left:36%;right:auto;top:55%;bottom:auto;rotate:3deg}
+  .hx-hero .s-cd{--w:clamp(96px,9.6vw,168px);left:18%;right:auto;top:33%}
   .hx-hero .s-heart{left:auto;right:4%;top:6%}
   .hx-hero .s-cam{left:auto;right:2%;bottom:auto;top:58%}
-  .hx-hero .s-starA{left:24%;right:auto;top:5%}
+  .hx-hero .s-starA{left:27%;right:auto;top:3%}
   .hx-hero .s-starB{left:auto;right:1%;top:44%}
 }
 
@@ -75,20 +76,24 @@
   .hx-hero .s-starB{left:22%;right:auto;top:70%}
 }
 
-/* ---------- glossy candy finish on the three WASSUP layers ----------
-   Each letter gets a highlight overlay (::after, same glyph via data-c). The original fill, outline and offset shadow
-   underneath are untouched, so colours, fonts, size and layout stay exactly the same. */
+/* ---------- candy-gloss finish on the three WASSUP layers (lip-gloss, not metal) ----------
+   Each letter gets a light highlight overlay (::after, same glyph via data-c). The original fill, outline and offset
+   shadow underneath are untouched. Pink keeps its hot-pink colour with a small wet highlight, white stays clean with a
+   barely-there tint, black stays solid black with no overlay at all. */
 .hx-hero .hx-ch{position:relative}
 .hx-hero .hx-ch::after{content:attr(data-c);position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;text-shadow:none;-webkit-background-clip:text;background-clip:text}
-.hx-hero .hx-l1 .hx-ch::after{background-image:radial-gradient(ellipse 38% 13% at 30% 15%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%),linear-gradient(172deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.16) 24%,rgba(255,255,255,0) 42%,rgba(150,0,70,0) 60%,rgba(150,0,70,.3) 100%)}
-.hx-hero .hx-l2 .hx-ch::after{background-image:radial-gradient(ellipse 40% 14% at 32% 16%,rgba(98,230,223,.3),rgba(98,230,223,0) 72%),linear-gradient(172deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 40%,rgba(255,150,205,.22) 66%,rgba(255,46,147,.38) 100%)}
-.hx-hero .hx-l3 .hx-ch::after{background-image:radial-gradient(ellipse 38% 13% at 30% 15%,rgba(255,255,255,.8),rgba(255,255,255,0) 72%),linear-gradient(172deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.14) 22%,rgba(255,255,255,0) 40%,rgba(255,46,147,0) 60%,rgba(255,46,147,.26) 100%)}
+.hx-hero .hx-l1 .hx-ch::after{background-image:radial-gradient(ellipse 30% 10% at 28% 14%,rgba(255,255,255,.7),rgba(255,255,255,0) 75%),linear-gradient(175deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 70%,rgba(214,0,110,.16) 100%)}
+.hx-hero .hx-l2 .hx-ch::after{background-image:linear-gradient(175deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 72%,rgba(255,170,215,.14) 100%)}
+.hx-hero .hx-l3 .hx-ch::after{display:none}
 
-/* ---------- shopping CTAs: glossy, floating, with a moving shine ----------
-   Same links, same position, same colours. Only the finish and motion change. */
+/* ---------- shopping CTAs: one connected group, primary dominant, glossy, with a moving shine ----------
+   Same links, same position (under the tagline), same colours. Only size, finish and motion change. */
 @keyframes hxBtnFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes hxBtnSweep{0%,55%{transform:translateX(-140%) skewX(-18deg)}85%,100%{transform:translateX(320%) skewX(-18deg)}}
+.hx-hero .hx-cta{position:relative;z-index:4;gap:14px;margin-top:24px;align-items:center}
 .hx-hero .hx-cta a.btn{position:relative;overflow:hidden;isolation:isolate;animation:hxBtnFloat 4.2s ease-in-out infinite;transition:scale .22s ease,box-shadow .22s ease,filter .22s ease}
+.hx-hero .hx-cta a.btn.pink{min-width:14.5rem;height:3.4rem;font-size:1.05rem}
+.hx-hero .hx-cta a.btn:not(.pink){height:2.9rem;font-size:.92rem}
 .hx-hero .hx-cta a.btn:nth-of-type(2){animation-delay:-2.1s}
 .hx-hero .hx-cta a.btn::before{content:"";position:absolute;z-index:-1;left:8%;right:8%;top:3px;height:42%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.04));pointer-events:none}
 .hx-hero .hx-cta a.btn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none;animation:hxBtnSweep 3.8s ease-in-out infinite}
