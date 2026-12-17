@@ -145,15 +145,15 @@ export default function CursorHero() {
         <div className='hx-copy' data-depth='10'>
           <p className='hx-hello'>heLLooOOOoooooo</p>
           <h1 className='hx-title' aria-label='WASSUP WASSUP WASSUP!!!'>
-            <span className='hx-l hx-l1' style={{ '--i': 0 }} aria-hidden='true'><Word text='WASSUP' from={0} /></span>
+            <span className='hx-l hx-l1' style={{ '--i': 0 }} aria-hidden='true'><Word text='WASSUP' from={0} /><span className='chip hx-vol'>vol. 01</span></span>
             <span className='hx-l hx-l2' style={{ '--i': 1 }} aria-hidden='true'><Word text='WASSUP' from={6} /></span>
             <span className='hx-l hx-l3' style={{ '--i': 2 }} aria-hidden='true'><Word text='WASSUP!!!' from={12} /></span>
           </h1>
           <p className='hx-tag'>the internet's favourite nail addiction.</p>
+          <p className='hx-sub'>handmade press-on nails, sized to fit your hands.</p>
           <div className='hx-cta'>
             <a className='btn pink big-btn' href='#collections'>Shop the press-ons</a>
             <a className='btn big-btn' href='#size'>Find your size</a>
-            <span className='chip' aria-hidden='true'>vol. 01</span>
           </div>
         </div>
 
