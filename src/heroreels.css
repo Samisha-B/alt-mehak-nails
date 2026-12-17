@@ -9,8 +9,13 @@
 .hx-hero .hr-scene{position:relative;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .hx-hero .hr-frame{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none;max-width:none}
 
-/* screen opening: 785/1226, 185/1283, 255/1226, 340/1283 */
-.hx-hero .hr-screen{position:absolute;z-index:1;left:64%;top:14.4%;width:20.8%;height:26.5%;overflow:hidden;border-radius:4% / 3%;touch-action:none;cursor:grab;outline:none;--drag:0px;isolation:isolate;contain:paint}
+/* screen opening in the PNG: x 785-1040, y 185-525 of 1226x1283.
+   The overlay bleeds ~5px (of 1226) past the opening on every side. It sits UNDER the opaque pink bezel, so the bleed is
+   hidden: no gap at any edge, and no video ever shows over the bezel. Tune --bleed-x / --bleed-y (in %) if needed. */
+.hx-hero .hr-screen{--bx:.41;--by:.39;position:absolute;z-index:1;
+  left:calc(64.03% - var(--bx) * 1%);top:calc(14.42% - var(--by) * 1%);
+  width:calc(20.8% + var(--bx) * 2%);height:calc(26.5% + var(--by) * 2%);
+  overflow:hidden;border-radius:2.5% / 2%;touch-action:none;cursor:grab;outline:none;--drag:0px;isolation:isolate;contain:paint}
 .hx-hero .hr-screen.dragging{cursor:grabbing}
 .hx-hero .hr-screen:focus-visible{box-shadow:0 0 0 3px #ff2e93}
 .hx-hero .hr-item{position:absolute;inset:0;overflow:hidden;transform:translate3d(0,calc(var(--o)*100% + var(--drag)),0);transition:transform .55s cubic-bezier(.22,.8,.2,1),opacity .4s ease;will-change:transform}
@@ -27,9 +32,10 @@
 
 /* desktop / tablet: big hand anchored to the right of the viewport, top just below the nav.
    Taken out of the grid flow so the headline and hero height do not move.
-   The hero's own clip-path ends on the pink strip, so the forearm runs under the strips. */
+   The hero's own clip-path ends on the pink strip, so the forearm runs under the strips.
+   Width = previous 49.5vw x 1.068 = 52.87vw (about 1015px at 1920). Right edge and top stay where they were. */
 @media (min-width:900px){
-  .hx-hero .hx-media{--hw:clamp(300px,49.5vw,1000px);position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
+  .hx-hero .hx-media{--hw:clamp(320px,52.87vw,1068px);position:absolute;z-index:2;justify-self:auto;align-self:auto;margin:0;
     right:calc(-1 * max(var(--gutter,1.25rem), (100vw - 1500px) / 2) + clamp(14px,3.1vw,62px));top:20px;
     width:var(--hw);aspect-ratio:1226/1283}
   .hx-hero .s-inbox{--w:clamp(170px,14vw,270px);left:33%;right:auto;top:14%}

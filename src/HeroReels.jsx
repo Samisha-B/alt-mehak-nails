@@ -6,12 +6,17 @@ import "./heroreels.css";
   Interactive iPod reels.
   Layer 1: .hr-screen  (video feed, clipped to the iPod's screen)
   Layer 2: .hr-frame   (transparent PNG of the hand + iPod, sits above)
-  Put the PNG at public/ipod-hand.png. Screen rect is set in heroreels.css.
+  Reels auto-advance when a video ends (or after a short timeout for images,
+  load errors and blocked autoplay). Wheel / swipe / drag / arrow keys still work.
+  Only the content inside the screen moves; the page never scrolls.
 */
 
 const FALLBACK = ["GRWM", "nail reel", "chrome set", "press-on pov", "outfit check", "alt after dark"].map(
   (title, i) => ({ id: "f" + i, title, video: null, thumb: null })
 );
+
+const IMAGE_MS = 3500;
+const STALL_MS = 8000;
 
 export default function HeroReels() {
   const list = REELS.length ? REELS : FALLBACK;
@@ -38,7 +43,12 @@ export default function HeroReels() {
     if (!el) return undefined;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.2 });
     io.observe(el);
-    return () => io.disconnect();
+    const onVis = () => setVisible(!document.hidden && el.getBoundingClientRect().bottom > 0);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   useEffect(() => {
@@ -53,20 +63,58 @@ export default function HeroReels() {
     return () => el.removeEventListener("wheel", onWheel);
   }, [go]);
 
+  // playback + auto-advance: one video plays at a time
   useEffect(() => {
+    const root = screen.current;
+    if (!root) return undefined;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const vids = screen.current ? screen.current.querySelectorAll("video") : [];
-    vids.forEach((v, i) => {
-      if (i === active && visible && !calm) {
-        v.muted = true;
-        const p = v.play();
-        if (p && p.catch) p.catch(() => {});
-      } else {
+    const items = Array.from(root.querySelectorAll(".hr-item"));
+    items.forEach((it, i) => {
+      const v = it.querySelector("video");
+      if (v && i !== active) {
         v.pause();
-        if (i !== active) v.currentTime = 0;
+        try { v.currentTime = 0; } catch (e) { /* not seekable yet */ }
       }
     });
-  }, [active, visible]);
+    const v = items[active] ? items[active].querySelector("video") : null;
+    if (!visible || calm) {
+      if (v) v.pause();
+      return undefined;
+    }
+
+    let timer = 0;
+    const next = () => setActive((a) => (a + 1) % n);
+    const later = (ms) => {
+      clearTimeout(timer);
+      if (n > 1) timer = setTimeout(next, ms);
+    };
+
+    if (!v) {
+      later(IMAGE_MS);
+      return () => clearTimeout(timer);
+    }
+
+    v.muted = true;
+    v.loop = n === 1;
+    const onEnded = () => { if (n > 1) next(); };
+    const onError = () => later(800);
+    const onPlaying = () => clearTimeout(timer);
+    v.addEventListener("ended", onEnded);
+    v.addEventListener("error", onError);
+    v.addEventListener("playing", onPlaying);
+    try { v.currentTime = 0; } catch (e) { /* not seekable yet */ }
+    const p = v.play();
+    if (p && p.catch) p.catch(() => later(IMAGE_MS));
+    later(STALL_MS);
+
+    return () => {
+      clearTimeout(timer);
+      v.removeEventListener("ended", onEnded);
+      v.removeEventListener("error", onError);
+      v.removeEventListener("playing", onPlaying);
+      v.pause();
+    };
+  }, [active, visible, n]);
 
   const down = (e) => {
     drag.current = { y: e.clientY, id: e.pointerId, moved: 0 };
@@ -130,7 +178,6 @@ export default function HeroReels() {
                   src={r.video}
                   poster={r.thumb || undefined}
                   muted
-                  loop
                   playsInline
                   preload={Math.abs(d) <= 1 ? "auto" : "metadata"}
                   draggable={false}
