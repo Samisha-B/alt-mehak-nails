@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FINGERS, SIZE_CHART } from './data.js';
 import { recommend } from './sizing.js';
+import SaveSizes from './account/SaveSizes.jsx';
 
 const empty = () => Object.fromEntries(FINGERS.map((f) => [f, '']));
 
@@ -57,6 +58,7 @@ export default function SizeFinder() {
                 {result.spread > 1 && ' Your nails span more than one size, so check the chart.'}
               </p>
               {result.custom && <p><b>Your nails span a wide range.</b> Custom sizing is available for an additional fee, so contact us for help.</p>}
+              <SaveSizes vals={vals} />
             </div>
           )}
         </div>

@@ -22,6 +22,10 @@ export const fetchPayment = (id) => rz('/payments/' + encodeURIComponent(id));
 export const capturePayment = (id, amount) =>
   rz('/payments/' + encodeURIComponent(id) + '/capture', { method: 'POST', body: JSON.stringify({ amount, currency: 'INR' }) });
 
+// Full or partial refund of a captured payment (amount in paise)
+export const refundPayment = (id, amount, notes) =>
+  rz('/payments/' + encodeURIComponent(id) + '/refund', { method: 'POST', body: JSON.stringify({ amount, speed: 'normal', notes }) });
+
 export function safeEqualHex(a, b) {
   const x = Buffer.from(String(a), 'utf8');
   const y = Buffer.from(String(b), 'utf8');

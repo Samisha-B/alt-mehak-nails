@@ -2,8 +2,20 @@ import { useEffect, useState } from 'react';
 import { ProductMedia } from './ProductCard.jsx';
 import { track } from './lib/track.js';
 
+// size saved from the customer dashboard (my nail sizes -> use this size)
+function preferredSize(p) {
+  try {
+    const s = localStorage.getItem('an_pref_size');
+    if (!s || !p.sizes.includes(s)) return null;
+    const ok = p.variants && p.variants[s] ? p.variants[s].inStock : p.available;
+    return ok ? s : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 export default function QuickView({ p, onClose, onAdd }) {
-  const [size, setSize] = useState(null);
+  const [size, setSize] = useState(() => preferredSize(p));
 
   useEffect(() => {
     track('view_product', { productId: p.id });
