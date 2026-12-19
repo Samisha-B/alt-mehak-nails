@@ -1,0 +1,50 @@
+/* Auth, account and admin shells. Loaded last. Scoped to new class names only. */
+.authpage,.acct,.admin,.gate{font-family:'Figtree',system-ui,sans-serif;color:#111}
+.authpage,.gate{min-height:calc(100vh - 120px);display:grid;place-items:center;padding:32px 16px 64px;background:linear-gradient(180deg,#A4E9EF,#62E6DF)}
+.acct,.admin{padding:32px 16px 64px;background:linear-gradient(180deg,#A4E9EF,#62E6DF);min-height:calc(100vh - 120px)}
+.authwin,.acct-win,.gate-box{background:#FFF8F0;border:2px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111;overflow:hidden}
+.authwin{width:min(440px,100%)}
+.acct-win{width:min(1100px,100%);margin:0 auto}
+.gate-box{padding:28px;text-align:center;max-width:420px}
+.gate-box h1{font-family:Anton,Impact,sans-serif;font-size:3rem;margin:0}
+.auth-title{display:flex;justify-content:space-between;align-items:center;background:#ff2e93;color:#111;font-weight:700;padding:8px 14px;border-bottom:2px solid #111;letter-spacing:.04em}
+.authform{display:grid;gap:12px;padding:20px}
+.auth-h{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:2rem;line-height:1;margin:0}
+.acct-main .auth-h{margin-bottom:8px}
+.auth-sub{margin:0;font-size:.95rem;opacity:.85}
+.auth-f{display:grid;gap:6px;font-weight:700;font-size:.9rem}
+.auth-f input{font:inherit;font-size:1rem;padding:12px 14px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;width:100%;box-sizing:border-box}
+.auth-f input:focus-visible,.auth-check input:focus-visible{outline:3px solid #ff2e93;outline-offset:2px}
+.auth-check{display:flex;gap:8px;align-items:center;font-size:.95rem}
+.auth-go{width:100%;justify-content:center;text-align:center}
+.auth-err{margin:0;min-height:1.2em;color:#b00020;font-weight:700;font-size:.9rem}
+.auth-ok{margin:0;min-height:1.2em;color:#0b5d3a;font-weight:700;font-size:.9rem}
+.auth-warn{margin:0;padding:10px 12px;border:2px solid #111;border-radius:12px;background:#fff3b0;font-size:.9rem}
+.auth-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.9rem}
+.auth-links a,.acct-nav a{color:#111}
+.acct-grid{display:grid;grid-template-columns:220px minmax(0,1fr)}
+.acct-nav{display:flex;flex-direction:column;gap:4px;padding:16px;border-right:2px solid #111;background:#fff}
+.acct-nav a,.acct-nav .soon,.acct-out{padding:8px 12px;border-radius:999px;font-weight:700;text-decoration:none;font-size:.95rem;border:2px solid transparent;background:none;text-align:left;font-family:inherit;cursor:pointer}
+.acct-nav .soon{opacity:.55;cursor:default}
+.acct-nav .soon small{font-weight:400}
+.acct-nav a:hover,.acct-out:hover{background:#62E6DF;border-color:#111}
+.acct-nav a.on{background:#ffb8dc;border-color:#111}
+.acct-nav a:focus-visible,.acct-out:focus-visible{outline:3px solid #111;outline-offset:2px}
+.acct-main{padding:20px;min-width:0}
+.acct-card{display:grid;gap:12px;padding:16px;border:2px solid #111;border-radius:14px;background:#fff;margin-top:12px;max-width:520px}
+.acct-card p{margin:0}
+.acct-card .authform{padding:0}
+.acct-pw{border-top:2px dashed #111;padding-top:12px!important}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+.admin-stat{display:grid;gap:4px;padding:14px;border:2px solid #111;border-radius:14px;background:#fff;box-shadow:3px 3px 0 #111}
+.admin-stat b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:2rem;line-height:1}
+.admin-stat span{font-size:.85rem;text-transform:lowercase}
+.nav .acct-link{display:inline-flex;align-items:center;padding:6px 12px;border:2px solid #111;border-radius:999px;background:#fff;color:#111;font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.nav .acct-link:hover{background:#62E6DF}
+.nav .acct-link:focus-visible{outline:3px solid #ff2e93;outline-offset:2px}
+@media (max-width:800px){
+  .acct-grid{grid-template-columns:minmax(0,1fr)}
+  .acct-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid #111;padding:10px}
+  .acct-nav a,.acct-nav .soon,.acct-out{white-space:nowrap}
+}
+@media (max-width:480px){.nav .acct-link{padding:5px 9px;font-size:.78rem}}

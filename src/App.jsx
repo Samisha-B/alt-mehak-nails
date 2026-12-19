@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import Home from './Home.jsx';
 import CollectionPage from './CollectionPage.jsx';
 import ShopAll from './ShopAll.jsx';
@@ -6,9 +6,16 @@ import QuickView from './QuickView.jsx';
 import Cursor from './Cursor.jsx';
 import Ribbon from './Ribbon.jsx';
 import Sticker from './Stickers.jsx';
+import AuthPage from './AuthPages.jsx';
+import { RequireAuth, RequireRole } from './guards.jsx';
+import { useAuth } from './lib/auth.jsx';
+import { subscribeNewsletter } from './lib/newsletter.js';
 import { useFx } from './fx.js';
 import { useHash, parseRoute } from './route.js';
 import { SOCIALS, CONTACT_EMAIL, POLICIES } from './site.js';
+
+const AccountPage = lazy(() => import('./AccountPage.jsx'));
+const AdminPage = lazy(() => import('./AdminPage.jsx'));
 
 const logoFiles = import.meta.glob('./assets/brand/logo.{png,svg,webp,jpg}', { eager: true, query: '?url', import: 'default' });
 const LOGO = Object.values(logoFiles)[0] || null;
@@ -21,14 +28,18 @@ const LINKS = [
   ['Universe', '#universe'],
 ];
 
+const AUTH_ROUTES = ['login', 'signup', 'forgot', 'reset'];
+
 export default function App() {
   const hash = useHash();
   const route = parseRoute(hash);
+  const { user, isStaff } = useAuth();
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [quick, setQuick] = useState(null);
   const [subbed, setSubbed] = useState(false);
+  const [nlErr, setNlErr] = useState('');
   const total = cart.reduce((a, i) => a + i.product.price, 0);
   useFx(route.page + route.slug);
 
@@ -66,6 +77,15 @@ export default function App() {
   };
   const remove = (i) => setCart(cart.filter((_, n) => n !== i));
 
+  const onSubscribe = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setNlErr('');
+    const r = await subscribeNewsletter(form.elements.nl.value);
+    if (r.ok) setSubbed(true);
+    else setNlErr(r.error);
+  };
+
   return (
     <>
       <Cursor />
@@ -81,6 +101,7 @@ export default function App() {
           </ul>
         </nav>
         <div className='nav-right'>
+          <a className='acct-link' href={user ? (isStaff ? '#/admin' : '#/account') : '#/login'}>{user ? 'account' : 'log in'}</a>
           <button className='cart-btn' onClick={() => setCartOpen(!cartOpen)} aria-expanded={cartOpen}>
             cart <b key={cart.length} className='pop'>{cart.length}</b>
           </button>
@@ -115,6 +136,16 @@ export default function App() {
           <CollectionPage slug={route.slug} onQuick={setQuick} />
         ) : route.page === 'shop' ? (
           <ShopAll onQuick={setQuick} />
+        ) : AUTH_ROUTES.includes(route.page) ? (
+          <AuthPage mode={route.page} />
+        ) : route.page === 'account' ? (
+          <RequireAuth>
+            <Suspense fallback={null}><AccountPage section={route.slug} /></Suspense>
+          </RequireAuth>
+        ) : route.page === 'admin' ? (
+          <RequireRole roles={['staff', 'admin']}>
+            <Suspense fallback={null}><AdminPage section={route.slug} /></Suspense>
+          </RequireRole>
         ) : (
           <Home />
         )}
@@ -137,7 +168,7 @@ export default function App() {
           <div className='yx-foot-win window'>
             <div className='titlebar'>goodbye.exe</div>
             <div className='foot-grid'>
-              <form onSubmit={(e) => { e.preventDefault(); setSubbed(true); }} className='news'>
+              <form onSubmit={onSubscribe} className='news'>
                 <label htmlFor='nl' className='micro'>join the newsletter</label>
                 {subbed ? (
                   <p className='thanks'>Thanks! You're on the list.</p>
@@ -147,6 +178,7 @@ export default function App() {
                     <button className='btn pink'>Join</button>
                   </div>
                 )}
+                {nlErr && <p className='thanks' role='alert'>{nlErr}</p>}
               </form>
               <div>
                 <p className='micro'>explore</p>

@@ -10,9 +10,15 @@ export function useHash() {
   return h;
 }
 
+const AUTH_PAGES = { '#/login': 'login', '#/signup': 'signup', '#/forgot': 'forgot', '#/reset': 'reset' };
+
 export function parseRoute(hash) {
-  const m = hash.match(/^#\/c\/([\w-]+)/);
+  const h = hash.split('?')[0];
+  const m = h.match(/^#\/c\/([\w-]+)/);
   if (m) return { page: 'collection', slug: m[1] };
-  if (hash === '#/shop') return { page: 'shop', slug: '' };
+  if (h === '#/shop') return { page: 'shop', slug: '' };
+  if (AUTH_PAGES[h]) return { page: AUTH_PAGES[h], slug: '' };
+  const a = h.match(/^#\/(account|admin)(?:\/([\w-]+))?(?:\/([\w-]+))?\/?$/);
+  if (a) return { page: a[1], slug: a[2] || '', id: a[3] || '' };
   return { page: 'home', slug: '' };
 }
