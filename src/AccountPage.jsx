@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from './lib/auth.jsx';
+import { useCatalog } from './lib/catalog.jsx';
+import { useWishlist } from './lib/wishlist.jsx';
 import { supabase } from './lib/supabase.js';
 
 const TABS = [
@@ -15,8 +17,32 @@ const SOON = {
   orders: 'Your orders will show up here once checkout goes live.',
   addresses: 'Saved addresses are coming with the customer dashboard.',
   sizes: 'Save your nail measurements here soon.',
-  wishlist: 'Hearts you tap on products will live here.',
 };
+
+function WishlistList() {
+  const { products } = useCatalog();
+  const wish = useWishlist();
+  const list = products.filter((p) => p.uuid && wish.has(p.uuid));
+  if (!list.length) {
+    return (
+      <div className='acct-card'>
+        <p>Nothing hearted yet. Tap the heart on any set in the shop.</p>
+        <a className='btn' href='#/shop'>browse sets</a>
+      </div>
+    );
+  }
+  return (
+    <ul className='wish-list'>
+      {list.map((p) => (
+        <li key={p.uuid}>
+          <a href={'#/c/' + p.collection}>{p.name}</a>
+          <span>₹{p.price}</span>
+          <button type='button' className='btn small' onClick={() => wish.toggle(p.uuid)}>remove</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ProfileForm() {
   const { user, profile, refreshProfile, updatePassword } = useAuth();
@@ -98,6 +124,7 @@ export default function AccountPage({ section }) {
               </div>
             )}
             {section === 'profile' && <ProfileForm />}
+            {section === 'wishlist' && <WishlistList />}
             {SOON[section] && <div className='acct-card'><p>{SOON[section]}</p></div>}
           </div>
         </div>

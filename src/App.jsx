@@ -9,7 +9,9 @@ import Sticker from './Stickers.jsx';
 import AuthPage from './AuthPages.jsx';
 import { RequireAuth, RequireRole } from './guards.jsx';
 import { useAuth } from './lib/auth.jsx';
+import { useCart } from './lib/cart.jsx';
 import { subscribeNewsletter } from './lib/newsletter.js';
+import { track } from './lib/track.js';
 import { useFx } from './fx.js';
 import { useHash, parseRoute } from './route.js';
 import { SOCIALS, CONTACT_EMAIL, POLICIES } from './site.js';
@@ -34,13 +36,12 @@ export default function App() {
   const hash = useHash();
   const route = parseRoute(hash);
   const { user, isStaff } = useAuth();
-  const [cart, setCart] = useState([]);
+  const cart = useCart();
   const [cartOpen, setCartOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [quick, setQuick] = useState(null);
   const [subbed, setSubbed] = useState(false);
   const [nlErr, setNlErr] = useState('');
-  const total = cart.reduce((a, i) => a + i.product.price, 0);
   useFx(route.page + route.slug);
 
   useEffect(() => {
@@ -71,11 +72,14 @@ export default function App() {
 
   const closeQuick = useCallback(() => setQuick(null), []);
   const add = (product, size) => {
-    setCart((c) => [...c, { product, size }]);
+    cart.add(product, size);
     setQuick(null);
     setCartOpen(true);
   };
-  const remove = (i) => setCart(cart.filter((_, n) => n !== i));
+  const toggleCart = () => {
+    if (!cartOpen) track('view_cart', { items: cart.count });
+    setCartOpen(!cartOpen);
+  };
 
   const onSubscribe = async (e) => {
     e.preventDefault();
@@ -102,8 +106,8 @@ export default function App() {
         </nav>
         <div className='nav-right'>
           <a className='acct-link' href={user ? (isStaff ? '#/admin' : '#/account') : '#/login'}>{user ? 'account' : 'log in'}</a>
-          <button className='cart-btn' onClick={() => setCartOpen(!cartOpen)} aria-expanded={cartOpen}>
-            cart <b key={cart.length} className='pop'>{cart.length}</b>
+          <button className='cart-btn' onClick={toggleCart} aria-expanded={cartOpen}>
+            cart <b key={cart.count} className='pop'>{cart.count}</b>
           </button>
           <button className='burger' onClick={() => setMenu(!menu)} aria-label='Toggle menu' aria-expanded={menu}>
             <span /><span /><span />
@@ -112,20 +116,34 @@ export default function App() {
         {cartOpen && (
           <div className='cart-panel' role='dialog' aria-label='Cart'>
             <p className='micro'>your cart</p>
-            {cart.length === 0 ? (
+            {cart.notice && <p className='cart-note' role='status'>{cart.notice}</p>}
+            {cart.lines.length === 0 ? (
               <p className='cart-empty'>Nothing here yet, excuze moi.</p>
             ) : (
               <ul>
-                {cart.map((it, i) => (
-                  <li key={i}>
-                    <span>{it.product.name} <small>({it.size})</small></span>
-                    <span>₹{it.product.price}</span>
-                    <button onClick={() => remove(i)} aria-label={'Remove ' + it.product.name}>×</button>
+                {cart.lines.map((l) => (
+                  <li key={l.key}>
+                    <span>
+                      {l.name} <small>({l.size})</small>
+                      {!l.inStock && <small className='cart-oos'> sold out</small>}
+                      <span className='cart-qty'>
+                        <button type='button' onClick={() => cart.setQty(l.key, l.qty - 1)} aria-label={'Decrease ' + l.name}>-</button>
+                        <b>{l.qty}</b>
+                        <button type='button' onClick={() => cart.setQty(l.key, l.qty + 1)} aria-label={'Increase ' + l.name}>+</button>
+                      </span>
+                    </span>
+                    <span>₹{l.unit * l.qty}</span>
+                    <button onClick={() => cart.remove(l.key)} aria-label={'Remove ' + l.name}>×</button>
                   </li>
                 ))}
               </ul>
             )}
-            <p className='cart-total'><span>Total</span><b>₹{total}</b></p>
+            {cart.lines.length > 0 && cart.shipping !== null && (
+              <p className='cart-ship'>
+                {cart.shipping === 0 ? 'Free shipping' : 'Shipping ₹' + cart.shipping + (cart.threshold ? ' · free over ₹' + cart.threshold : '')}
+              </p>
+            )}
+            <p className='cart-total'><span>Total</span><b>₹{cart.total}</b></p>
             <button className='btn' disabled>Checkout coming soon</button>
           </div>
         )}

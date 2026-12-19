@@ -1,5 +1,5 @@
-import { COLLECTIONS, productsIn } from './catalog.js';
 import { COLLECTION_COVERS } from './media.js';
+import { useCatalog } from './lib/catalog.jsx';
 import './collgrid.css';
 
 // Short label shown at the top of each card's text panel. Collection names, blurbs and links are unchanged.
@@ -13,6 +13,7 @@ const KICK = {
 };
 
 export default function Collections() {
+  const { collections: COLLECTIONS, productsIn } = useCatalog();
   return (
     <section id='collections' className='section shop'>
       <p className='eyebrow reveal'>/ collection discovery</p>
