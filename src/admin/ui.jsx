@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export const IST = 'Asia/Kolkata';
 export const rupee = (paise) => '₹' + ((paise || 0) / 100).toLocaleString('en-IN');
+export const fmtTime = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: IST }) : '');
 // date-time inputs are treated as India time
 export const toIso = (local) => (local ? new Date(local + ':00+05:30').toISOString() : null);
 export const fromIso = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: IST }).slice(0, 16).replace(' ', 'T') : '');
