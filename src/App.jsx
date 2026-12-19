@@ -6,10 +6,12 @@ import QuickView from './QuickView.jsx';
 import Cursor from './Cursor.jsx';
 import Ribbon from './Ribbon.jsx';
 import Sticker from './Stickers.jsx';
+import Announce from './Announce.jsx';
 import AuthPage from './AuthPages.jsx';
 import { RequireAuth, RequireRole } from './guards.jsx';
 import { useAuth } from './lib/auth.jsx';
 import { useCart } from './lib/cart.jsx';
+import { useSiteContent } from './lib/content.js';
 import { subscribeNewsletter } from './lib/newsletter.js';
 import { track } from './lib/track.js';
 import { useFx } from './fx.js';
@@ -39,6 +41,7 @@ export default function App() {
   const route = parseRoute(hash);
   const { user, isStaff } = useAuth();
   const cart = useCart();
+  const content = useSiteContent();
   const [cartOpen, setCartOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [quick, setQuick] = useState(null);
@@ -96,6 +99,7 @@ export default function App() {
   return (
     <>
       <Cursor />
+      <Announce text={content.announcement} on={content.announcement_on} />
       <header className='nav'>
         <a href='#/' className={'logo ' + (LOGO ? 'has-img' : '')} aria-label='ALT NAILS home'>
           {LOGO ? <img src={LOGO} alt='ALT NAILS' /> : 'ALT NAILS®'}
@@ -146,6 +150,7 @@ export default function App() {
                 {cart.shipping === 0 ? 'Free shipping' : 'Shipping ₹' + cart.shipping + (cart.threshold ? ' · free over ₹' + cart.threshold : '')}
               </p>
             )}
+            {cart.lines.length > 0 && content.shipping_note && <p className='cart-ship'>{content.shipping_note}</p>}
             <p className='cart-total'><span>Total</span><b>₹{cart.total}</b></p>
             {checkoutBlocked ? (
               <button className='btn' disabled>Checkout</button>
@@ -234,6 +239,7 @@ export default function App() {
             </div>
           </div>
           <a className='btn yx-totop' href='#top'>↑ take me back up</a>
+          {content.footer_note && <p className='fine'>{content.footer_note}</p>}
           <p className='fine'>© ALT NAILS®. Fan-made concept inspired by Alt Mehak's public-facing aesthetic. Not an official store and not endorsed by her.</p>
         </div>
       </footer>

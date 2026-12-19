@@ -4,11 +4,11 @@ import { Msg, Load } from './ui.jsx';
 
 // [key, label, kind: t text, b yes/no]
 const FIELDS = [
-  ['announcement', 'Announcement bar text', 't'],
-  ['announcement_on', 'Show the announcement bar', 'b'],
-  ['hero_tagline', 'Home page tagline', 't'],
-  ['shipping_note', 'Note under shipping info', 't'],
+  ['announcement', 'Announcement pill text (bottom of the screen)', 't'],
+  ['announcement_on', 'Show the announcement pill', 'b'],
+  ['shipping_note', 'Extra note in the cart, under shipping', 't'],
   ['footer_note', 'Footer note', 't'],
+  ['hero_tagline', 'Home page tagline (not shown on the site yet)', 't'],
 ];
 
 export default function Content() {
@@ -29,7 +29,7 @@ export default function Content() {
     setErr('');
     try {
       await adm('content.save', { items: FIELDS.map(([k, , kind]) => ({ key: k, value: kind === 'b' ? (v[k] ? '1' : '0') : String(v[k]).trim() })) });
-      setMsg('Saved.');
+      setMsg('Saved. Visitors see it the next time they load the site.');
     } catch (x) { setErr(x.message); }
     setBusy(false);
   }
@@ -50,7 +50,7 @@ export default function Content() {
             {v.announcement_on && v.announcement && <p className='adm-annc' aria-label='Preview'>{v.announcement}</p>}
             <Msg ok={msg} err={err} />
             <button className='btn pink' disabled={busy}>save</button>
-            <p className='auth-sub'>These are stored safely and anyone can read them. The storefront will show them once it is connected to this text, which is a separate small step.</p>
+            <p className='auth-sub'>Anyone can read this text, so do not put anything private here. Plain text only.</p>
           </form>
         )}
       </Load>
