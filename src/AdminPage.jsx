@@ -12,10 +12,11 @@ import Coupons from './admin/Coupons.jsx';
 import Returns from './admin/Returns.jsx';
 import Settings from './admin/Settings.jsx';
 import Audit from './admin/Audit.jsx';
+import Notifications from './admin/Notifications.jsx';
 
 // [slug, label, admin only]
-const NAV = [['', 'overview'], ['orders', 'orders'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['coupons', 'coupons', true], ['returns', 'returns'], ['settings', 'settings', true], ['audit', 'audit log', true]];
-const SOON = ['analytics', 'content', 'notifications', 'reports'];
+const NAV = [['', 'overview'], ['notifications', 'notifications'], ['orders', 'orders'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['coupons', 'coupons', true], ['returns', 'returns'], ['settings', 'settings', true], ['audit', 'audit log', true]];
+const SOON = ['analytics', 'content', 'reports'];
 
 export default function AdminPage({ section }) {
   const { user, profile, signOut } = useAuth();
@@ -28,6 +29,7 @@ export default function AdminPage({ section }) {
   let body = <p className='auth-warn'>That admin page is not built yet.</p>;
   if (blocked) body = <p className='auth-warn'>This page is for admins only.</p>;
   else if (section === '') body = <Overview />;
+  else if (section === 'notifications') body = <Notifications />;
   else if (section === 'orders') body = id ? <OrderDetail id={id} /> : <OrderList />;
   else if (section === 'products') body = id ? <ProductForm key={id} id={id} /> : <ProductList />;
   else if (section === 'inventory') body = <Inventory />;
