@@ -13,10 +13,12 @@ import Returns from './admin/Returns.jsx';
 import Settings from './admin/Settings.jsx';
 import Audit from './admin/Audit.jsx';
 import Notifications from './admin/Notifications.jsx';
+import Analytics from './admin/Analytics.jsx';
+import Reports from './admin/Reports.jsx';
+import Content from './admin/Content.jsx';
 
 // [slug, label, admin only]
-const NAV = [['', 'overview'], ['notifications', 'notifications'], ['orders', 'orders'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['coupons', 'coupons', true], ['returns', 'returns'], ['settings', 'settings', true], ['audit', 'audit log', true]];
-const SOON = ['analytics', 'content', 'reports'];
+const NAV = [['', 'overview'], ['notifications', 'notifications'], ['orders', 'orders'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['analytics', 'analytics'], ['coupons', 'coupons', true], ['returns', 'returns'], ['content', 'content', true], ['reports', 'reports', true], ['settings', 'settings', true], ['audit', 'audit log', true]];
 
 export default function AdminPage({ section }) {
   const { user, profile, signOut } = useAuth();
@@ -26,7 +28,7 @@ export default function AdminPage({ section }) {
   const item = NAV.find((n) => n[0] === section);
   const blocked = item && item[2] && !isAdmin;
 
-  let body = <p className='auth-warn'>That admin page is not built yet.</p>;
+  let body = <p className='auth-warn'>That admin page does not exist.</p>;
   if (blocked) body = <p className='auth-warn'>This page is for admins only.</p>;
   else if (section === '') body = <Overview />;
   else if (section === 'notifications') body = <Notifications />;
@@ -34,8 +36,11 @@ export default function AdminPage({ section }) {
   else if (section === 'products') body = id ? <ProductForm key={id} id={id} /> : <ProductList />;
   else if (section === 'inventory') body = <Inventory />;
   else if (section === 'customers') body = id ? <CustomerDetail id={id} /> : <CustomerList />;
+  else if (section === 'analytics') body = <Analytics />;
   else if (section === 'coupons') body = <Coupons />;
   else if (section === 'returns') body = <Returns />;
+  else if (section === 'content') body = <Content />;
+  else if (section === 'reports') body = <Reports />;
   else if (section === 'settings') body = <Settings />;
   else if (section === 'audit') body = <Audit />;
 
@@ -49,7 +54,6 @@ export default function AdminPage({ section }) {
             {NAV.filter((n) => !n[2] || isAdmin).map(([slug, label]) => (
               <a key={label} href={'#/admin' + (slug ? '/' + slug : '')} className={slug === section ? 'on' : ''} aria-current={slug === section ? 'page' : undefined}>{label}</a>
             ))}
-            {SOON.map((s) => <span key={s} className='soon'>{s} <small>soon</small></span>)}
             <button type='button' className='acct-out' onClick={() => window.dispatchEvent(new Event('an-palette'))}>search (ctrl k)</button>
             <a href='#/account'>my account</a>
             <button type='button' className='acct-out' onClick={() => signOut().then(() => { window.location.hash = '#/'; })}>log out</button>
