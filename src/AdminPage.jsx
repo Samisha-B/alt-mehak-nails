@@ -1,51 +1,61 @@
-import { useEffect, useState } from 'react';
+import './account.css';
+import './admin.css';
 import { useAuth } from './lib/auth.jsx';
-import { supabase } from './lib/supabase.js';
+import { useHash, parseRoute } from './route.js';
+import Palette from './admin/Palette.jsx';
+import Overview from './admin/Overview.jsx';
+import { OrderList, OrderDetail } from './admin/Orders.jsx';
+import { ProductList, ProductForm } from './admin/Products.jsx';
+import Inventory from './admin/Inventory.jsx';
+import { CustomerList, CustomerDetail } from './admin/Customers.jsx';
+import Coupons from './admin/Coupons.jsx';
+import Returns from './admin/Returns.jsx';
+import Settings from './admin/Settings.jsx';
+import Audit from './admin/Audit.jsx';
 
-const SECTIONS = ['overview', 'orders', 'products', 'inventory', 'customers', 'coupons', 'returns', 'analytics', 'content', 'notifications', 'reports', 'settings', 'audit log'];
-
-const STATS = [
-  ['collections', 'collections'],
-  ['products', 'products'],
-  ['profiles', 'customers'],
-  ['orders', 'orders'],
-  ['newsletter_subscribers', 'newsletter'],
-];
+// [slug, label, admin only]
+const NAV = [['', 'overview'], ['orders', 'orders'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['coupons', 'coupons', true], ['returns', 'returns'], ['settings', 'settings', true], ['audit', 'audit log', true]];
+const SOON = ['analytics', 'content', 'notifications', 'reports'];
 
 export default function AdminPage({ section }) {
   const { user, profile, signOut } = useAuth();
-  const [counts, setCounts] = useState(null);
+  const route = parseRoute(useHash());
+  const id = route.id;
+  const isAdmin = profile.role === 'admin';
+  const item = NAV.find((n) => n[0] === section);
+  const blocked = item && item[2] && !isAdmin;
 
-  useEffect(() => {
-    let alive = true;
-    Promise.all(STATS.map(([t]) => supabase.from(t).select('*', { count: 'exact', head: true }))).then((rs) => {
-      if (alive) setCounts(rs.map((r) => (r.error ? 'n/a' : r.count)));
-    });
-    return () => { alive = false; };
-  }, []);
+  let body = <p className='auth-warn'>That admin page is not built yet.</p>;
+  if (blocked) body = <p className='auth-warn'>This page is for admins only.</p>;
+  else if (section === '') body = <Overview />;
+  else if (section === 'orders') body = id ? <OrderDetail id={id} /> : <OrderList />;
+  else if (section === 'products') body = id ? <ProductForm key={id} id={id} /> : <ProductList />;
+  else if (section === 'inventory') body = <Inventory />;
+  else if (section === 'customers') body = id ? <CustomerDetail id={id} /> : <CustomerList />;
+  else if (section === 'coupons') body = <Coupons />;
+  else if (section === 'returns') body = <Returns />;
+  else if (section === 'settings') body = <Settings />;
+  else if (section === 'audit') body = <Audit />;
 
   return (
     <section className='admin'>
+      <Palette />
       <div className='acct-win'>
         <div className='auth-title'><span>admin.exe</span><span aria-hidden='true'>- x</span></div>
         <div className='acct-grid'>
           <nav className='acct-nav' aria-label='Admin'>
-            {SECTIONS.map((s, i) => (i === 0
-              ? <a key={s} href='#/admin' className='on' aria-current='page'>{s}</a>
-              : <span key={s} className='soon'>{s} <small>soon</small></span>))}
+            {NAV.filter((n) => !n[2] || isAdmin).map(([slug, label]) => (
+              <a key={label} href={'#/admin' + (slug ? '/' + slug : '')} className={slug === section ? 'on' : ''} aria-current={slug === section ? 'page' : undefined}>{label}</a>
+            ))}
+            {SOON.map((s) => <span key={s} className='soon'>{s} <small>soon</small></span>)}
+            <button type='button' className='acct-out' onClick={() => window.dispatchEvent(new Event('an-palette'))}>search (ctrl k)</button>
             <a href='#/account'>my account</a>
             <button type='button' className='acct-out' onClick={() => signOut().then(() => { window.location.hash = '#/'; })}>log out</button>
           </nav>
           <div className='acct-main'>
-            <h1 className='auth-h'>overview</h1>
+            <h1 className='auth-h'>{id && section === 'orders' ? 'order' : id && section === 'products' ? (id === 'new' ? 'new set' : 'edit set') : id && section === 'customers' ? 'customer' : (item ? item[1] : 'admin')}</h1>
             <p className='auth-sub'>signed in as {user.email} ({profile.role})</p>
-            {section !== '' && <p className='auth-warn'>That admin page is not built yet.</p>}
-            <div className='admin-stats'>
-              {STATS.map(([, name], i) => (
-                <div key={name} className='admin-stat'><b>{counts ? counts[i] : '...'}</b><span>{name}</span></div>
-              ))}
-            </div>
-            <p className='auth-sub'>These numbers come live from the database through the admin role, so seeing them confirms the role guard and row level security are working.</p>
+            {body}
           </div>
         </div>
       </div>

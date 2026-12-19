@@ -27,11 +27,15 @@ function sameToken(a, b) {
   return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-// The owner (signed in) or anyone holding the private order link token may see an order.
-// Everyone else gets "not found" so order numbers cannot be guessed.
+// The owner (signed in), anyone holding the private order link token, or the team (staff/admin, role read from the database)
+// may see an order. Everyone else gets "not found" so order numbers cannot be guessed.
 export async function authorizeOrder(req, order, token) {
   const user = await userFromReq(req);
   if (user && order.user_id && order.user_id === user.id) return user;
   if (token && sameToken(order.access_token, token)) return user;
+  if (user) {
+    const { data: p } = await db().from('profiles').select('role').eq('id', user.id).maybeSingle();
+    if (p && (p.role === 'staff' || p.role === 'admin')) return user;
+  }
   throw new HttpError(404, 'NOT_FOUND', 'Order not found');
 }
