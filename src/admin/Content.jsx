@@ -6,9 +6,9 @@ import { Msg, Load } from './ui.jsx';
 const FIELDS = [
   ['announcement', 'Announcement pill text (bottom of the screen)', 't'],
   ['announcement_on', 'Show the announcement pill', 'b'],
+  ['hero_tagline', 'Home page tagline (leave empty to keep the original)', 't'],
   ['shipping_note', 'Extra note in the cart, under shipping', 't'],
   ['footer_note', 'Footer note', 't'],
-  ['hero_tagline', 'Home page tagline (not shown on the site yet)', 't'],
 ];
 
 export default function Content() {

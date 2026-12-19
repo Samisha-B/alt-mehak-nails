@@ -3,11 +3,20 @@ import { COLLECTIONS as STATIC_COLLECTIONS, PRODUCTS_FULL as STATIC_PRODUCTS } f
 import { supabase } from './supabase.js';
 
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL'];
+const PHOTO_BASE = (import.meta.env.VITE_SUPABASE_URL || '') + '/storage/v1/object/public/product-images/';
 const Ctx = createContext(null);
 export const useCatalog = () => useContext(Ctx);
 
 function mapCollection(c) {
   return { id: c.slug, uuid: c.id, name: c.name, tone: c.tone, glyph: c.glyph, blurb: c.blurb };
+}
+
+// Photos uploaded in admin. null when a set has none, so the older images / drawn art still show.
+function mapPhotos(list) {
+  const ims = [...(list || [])].sort((a, b) => a.sort_order - b.sort_order);
+  if (!ims.length) return null;
+  const hover = ims.find((i) => i.is_hover_image) || ims[1] || ims[0];
+  return { main: PHOTO_BASE + ims[0].storage_path, hover: PHOTO_BASE + hover.storage_path, alt: ims[0].alt || '' };
 }
 
 function mapProduct(p, slugById) {
@@ -31,6 +40,7 @@ function mapProduct(p, slugById) {
     tag: p.tag || '',
     sizes: vs.map((v) => v.size),
     variants,
+    photos: mapPhotos(p.product_images),
     comingSoon: Boolean(p.coming_soon),
     available: vs.some((v) => v.in_stock) && !p.coming_soon,
   };
@@ -53,7 +63,7 @@ export function CatalogProvider({ children }) {
         supabase.from('collections').select('id,slug,name,tone,glyph,blurb,sort_order').order('sort_order'),
         supabase
           .from('products')
-          .select('id,legacy_id,slug,name,description,collection_id,shape,length,finish,color_hex,tag,base_price_paise,coming_soon,created_at,product_variants(id,size,in_stock,low_stock)')
+          .select('id,legacy_id,slug,name,description,collection_id,shape,length,finish,color_hex,tag,base_price_paise,coming_soon,created_at,product_variants(id,size,in_stock,low_stock),product_images(storage_path,alt,sort_order,is_hover_image)')
           .order('legacy_id', { ascending: true, nullsFirst: false })
           .order('created_at', { ascending: true }),
       ]);

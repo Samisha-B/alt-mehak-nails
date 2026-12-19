@@ -5,6 +5,16 @@ import { useWishlist } from './lib/wishlist.jsx';
 import { Deco, DECO_KINDS } from './Y2K.jsx';
 
 export function ProductMedia({ p }) {
+  // photos uploaded in admin come first, then the older bundled images, then the drawn art
+  const ph = p.photos;
+  if (ph) {
+    return (
+      <div className='media'>
+        <img className='layer a' src={ph.main} alt={ph.alt || p.name} loading='lazy' />
+        <img className='layer b' src={ph.hover} alt='' loading='lazy' />
+      </div>
+    );
+  }
   const imgs = PRODUCT_IMAGES[p.id];
   if (imgs && imgs.length) {
     return (

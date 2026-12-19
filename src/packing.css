@@ -1,0 +1,20 @@
+.pk-sheet{display:grid;gap:16px}
+.pk-slip{background:#fff;color:#111;border:2px solid #111;border-radius:12px;padding:18px;break-inside:avoid;font-family:system-ui,sans-serif}
+.pk-slip header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:8px}
+.pk-brand{font-size:1.2rem;letter-spacing:.08em}
+.pk-no{font-size:1.3rem;font-weight:800}
+.pk-meta{margin:8px 0;font-size:.85rem}
+.pk-to{margin:10px 0;padding:10px;border:1px dashed #111}
+.pk-to small{text-transform:uppercase;letter-spacing:.08em;font-size:.7rem}
+.pk-to p{margin:4px 0 0;font-size:1.05rem;line-height:1.4}
+.pk-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.95rem}
+.pk-table th{text-align:left;border-bottom:2px solid #111;padding:6px 8px}
+.pk-table td{border-bottom:1px solid #bbb;padding:8px}
+.pk-box{font-size:1.2rem;width:60px}
+.pk-foot{margin:12px 0 0;font-size:.85rem}
+@media print{
+  body *{visibility:hidden}
+  .pk-sheet,.pk-sheet *{visibility:visible}
+  .pk-sheet{position:absolute;left:0;top:0;width:100%;display:block}
+  .pk-slip{border:1px solid #000;border-radius:0;page-break-after:always;break-after:page;margin:0;box-shadow:none}
+}

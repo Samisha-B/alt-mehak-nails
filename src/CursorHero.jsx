@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Sticker from './Stickers.jsx';
 import HeroReels from './HeroReels.jsx';
+import { useSiteContent } from './lib/content.js';
 import './herochar.css';
 
 // Layered Y2K desktop hero.
@@ -78,6 +79,7 @@ function Win({ title, cls, pd, dp = 35, children }) {
 
 export default function CursorHero() {
   const ref = useRef(null);
+  const content = useSiteContent();
 
   useEffect(() => {
     const hero = ref.current;
@@ -149,7 +151,7 @@ export default function CursorHero() {
             <span className='hx-l hx-l2' style={{ '--i': 1 }} aria-hidden='true'><Word text='WASSUP' from={6} /></span>
             <span className='hx-l hx-l3' style={{ '--i': 2 }} aria-hidden='true'><Word text='WASSUP!!!' from={12} /></span>
           </h1>
-          <p className='hx-tag'>the internet's favourite nail addiction.</p>
+          <p className='hx-tag'>{content.hero_tagline || `the internet's favourite nail addiction.`}</p>
           <p className='hx-sub'>handmade press-on nails, sized to fit your hands.</p>
           <div className='hx-cta'>
             <a className='btn pink big-btn' href='#collections'>Shop the press-ons</a>

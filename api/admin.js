@@ -5,10 +5,11 @@ import { READS } from './_lib/adminRead.js';
 import { WRITES } from './_lib/adminWrite.js';
 import { NOTIFY } from './_lib/adminNotify.js';
 import { REPORTS } from './_lib/adminReports.js';
+import { PACKING } from './_lib/adminPacking.js';
 
 export const config = { api: { bodyParser: false } };
 
-const OPS = { ...READS, ...WRITES, ...NOTIFY, ...REPORTS };
+const OPS = { ...READS, ...WRITES, ...NOTIFY, ...REPORTS, ...PACKING };
 
 // ONE endpoint for the whole admin area (keeps the project under Vercel's free function limit).
 // Every call: verified login -> role read from the DATABASE (never from the browser) -> zod-checked input -> action.

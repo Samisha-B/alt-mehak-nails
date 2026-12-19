@@ -16,9 +16,10 @@ import Notifications from './admin/Notifications.jsx';
 import Analytics from './admin/Analytics.jsx';
 import Reports from './admin/Reports.jsx';
 import Content from './admin/Content.jsx';
+import Packing from './admin/Packing.jsx';
 
 // [slug, label, admin only]
-const NAV = [['', 'overview'], ['notifications', 'notifications'], ['orders', 'orders'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['analytics', 'analytics'], ['coupons', 'coupons', true], ['returns', 'returns'], ['content', 'content', true], ['reports', 'reports', true], ['settings', 'settings', true], ['audit', 'audit log', true]];
+const NAV = [['', 'overview'], ['notifications', 'notifications'], ['orders', 'orders'], ['packing', 'packing slips'], ['products', 'products'], ['inventory', 'inventory'], ['customers', 'customers'], ['analytics', 'analytics'], ['coupons', 'coupons', true], ['returns', 'returns'], ['content', 'content', true], ['reports', 'reports', true], ['settings', 'settings', true], ['audit', 'audit log', true]];
 
 export default function AdminPage({ section }) {
   const { user, profile, signOut } = useAuth();
@@ -33,6 +34,7 @@ export default function AdminPage({ section }) {
   else if (section === '') body = <Overview />;
   else if (section === 'notifications') body = <Notifications />;
   else if (section === 'orders') body = id ? <OrderDetail id={id} /> : <OrderList />;
+  else if (section === 'packing') body = <Packing />;
   else if (section === 'products') body = id ? <ProductForm key={id} id={id} /> : <ProductList />;
   else if (section === 'inventory') body = <Inventory />;
   else if (section === 'customers') body = id ? <CustomerDetail id={id} /> : <CustomerList />;
