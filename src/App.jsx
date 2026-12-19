@@ -18,6 +18,8 @@ import { SOCIALS, CONTACT_EMAIL, POLICIES } from './site.js';
 
 const AccountPage = lazy(() => import('./AccountPage.jsx'));
 const AdminPage = lazy(() => import('./AdminPage.jsx'));
+const Checkout = lazy(() => import('./Checkout.jsx'));
+const OrderPage = lazy(() => import('./OrderPage.jsx'));
 
 const logoFiles = import.meta.glob('./assets/brand/logo.{png,svg,webp,jpg}', { eager: true, query: '?url', import: 'default' });
 const LOGO = Object.values(logoFiles)[0] || null;
@@ -42,6 +44,7 @@ export default function App() {
   const [quick, setQuick] = useState(null);
   const [subbed, setSubbed] = useState(false);
   const [nlErr, setNlErr] = useState('');
+  const checkoutBlocked = cart.lines.length === 0 || cart.lines.some((l) => !l.variantId || !l.inStock);
   useFx(route.page + route.slug);
 
   useEffect(() => {
@@ -144,7 +147,11 @@ export default function App() {
               </p>
             )}
             <p className='cart-total'><span>Total</span><b>₹{cart.total}</b></p>
-            <button className='btn' disabled>Checkout coming soon</button>
+            {checkoutBlocked ? (
+              <button className='btn' disabled>Checkout</button>
+            ) : (
+              <a className='btn' href='#/checkout' onClick={() => setCartOpen(false)}>Checkout</a>
+            )}
           </div>
         )}
       </header>
@@ -156,6 +163,10 @@ export default function App() {
           <ShopAll onQuick={setQuick} />
         ) : AUTH_ROUTES.includes(route.page) ? (
           <AuthPage mode={route.page} />
+        ) : route.page === 'checkout' ? (
+          <Suspense fallback={null}><Checkout /></Suspense>
+        ) : route.page === 'order' ? (
+          <Suspense fallback={null}><OrderPage number={route.slug} token={route.token} /></Suspense>
         ) : route.page === 'account' ? (
           <RequireAuth>
             <Suspense fallback={null}><AccountPage section={route.slug} /></Suspense>

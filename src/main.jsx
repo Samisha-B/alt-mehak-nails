@@ -18,6 +18,7 @@ import './y2k2.css';
 import './nav.css';
 import './auth.css';
 import './shopdata.css';
+import './checkout.css';
 
 createRoot(document.getElementById('root')).render(
   <>
